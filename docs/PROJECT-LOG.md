@@ -17,7 +17,8 @@
 | 7 | `2026-12-28 02:54` | `4a511b4` | **M3** | Built `@right-fix-triage/daemon` (`127.0.0.1` API + atomic JSON store) & `@right-fix-triage/ui` (React + Vite single-page workspace); live browser-verified (**50/50 tests**) |
 | 8 | `2026-12-28 02:58` | `9806171` | **M4** | Built `@right-fix-triage/eval` (48 stratified fixtures, validity metadata, `NEGATIVE` quiet-window slice, `pass^5`, risk–coverage curve, falsification check — **52/52 tests**) |
 | 9 | `2026-12-28 03:01` | `c16a943` | **M5** | Built `@right-fix-triage/hypothesis` (weighted `h_t` state, strict 4-tool surface, opaque `sessionHandle`, version-pinned docs `<=1,050` tokens, OpenAI-compatible router, 3 hard gates on `CONFIRM`), wired optionally into daemon & UI (**61/61 tests**) |
-| 10 | `2026-12-28 03:11` | *(this commit)* | **M5.1 Speed + Rules** | Expanded deterministic gate to **`R1`–`R9`**, added P1 evidence pre-seeding, `max_tokens: 300`, `maxTurns: 3`, `timeoutMs: 8000`, `HypothesisCache`, 57 eval scenarios, and live Ollama benchmark (**63/63 tests**) |
+| 10 | `2026-12-28 03:11` | `b67bc1b` | **M5.1 Speed + Rules** | Expanded deterministic gate to **`R1`–`R9`**, added P1 evidence pre-seeding, `max_tokens: 300`, `maxTurns: 3`, `timeoutMs: 8000`, `HypothesisCache`, 57 eval scenarios, and live Ollama benchmark (**63/63 tests**) |
+| 11 | `2026-12-28 03:25` | *(this commit)* | **M6 Spec Conformance** | Made repo **Open Agentic Web MVP Profile 0.3 compliant** (Stage 1 Pass/Fail): `LICENSE` (MIT), `/agent-manifest.json`, `/right_fix_triage.network.json` (4-agent Neuro SAN graph), `/links.json`, `/runtime/runtime.js`, `/site-actions.js`, CORS-safe public GET serving, **Agentic Web Chat** + **BYOK Settings** tabs, consent-gated peer loader, and live browser verification (**65/65 tests**) |
 
 ---
 
@@ -116,3 +117,22 @@
 ## Caveats & Known Limits
 - M4 metrics use curated synthetic fixtures validating the gate, safety, and receipt contract; real-world `gateHitRate` and `humanOverrideRate` must be tracked in live sessions via the UI.
 - Phase 2 (Chrome MV3 extension using `chrome.debugger`) is not yet built — required for observing authenticated user tabs and `localhost` sessions when deployed remotely.
+- Hackathon submission checklist still remaining before **Jan 11, 2027 (9:30 PM IST)**: public HTTPS deployment (Docker container on Railway/Render/Fly.io), screenshots, English description, and YouTube demo video (< 2 min, real voice).
+
+### 11. M6 — Open Agentic Web MVP Spec Conformance (Stage 1 Pass/Fail)
+- **Trigger:** Reviewed the official Cognizant Open Agentic Web Challenge Devpost rules (`cognizant-agenticweb.devpost.com`) and upstream spec (`worldwide_agentic_web_mvp_spec.md` + `examples/harbor_tours_agentified`).
+- **Added:**
+  - `LICENSE` (MIT License)
+  - `packages/ui/public/agent-manifest.json` (`brand`, `networks[{ name, front_man, hocon }]`, `llm_router`, `peer_policy`, `deployment`, `actions`)
+  - `packages/ui/public/right_fix_triage.network.json` (fully resolved, data-only Neuro SAN JSON graph: `triage_front` → `gate_specialist`, `safety_auditor`, `hypothesis_investigator`)
+  - `packages/ui/public/links.json` (peer-network link map)
+  - `packages/ui/public/runtime/runtime.js` (self-contained ES module: validates manifest + network before any model call, rejects bad `front_man`/duplicates/code keys, enforces execution bounds & consent-before-contact, scrubs BYOK keys from traces, never forwards keys to peer sites)
+  - `packages/ui/public/site-actions.js` (5 typed local site actions running client-side with zero backend needed for safety audits & rule lookup)
+  - Daemon public GET CORS (`Access-Control-Allow-Origin: *` **without** credentials, strictly scoped to the 5 public discovery artifacts per spec §3.4)
+  - React UI upgraded to 3 tabs: **Live Triage (R1–R9)**, **Agentic Web Chat** (with Observable Execution Trace & consent-gated Peer Site Loader), and **BYOK Settings** (Mozilla Otari, Groq OSS, OpenRouter OSS, OpenAI, Local Ollama, Custom — `localStorage` only, deletable)
+- **3 real bugs caught & fixed during live browser verification:**
+  1. `new URL(entry.hocon, "/agent-manifest.json")` threw `Invalid base URL` in browser — fixed by resolving relative `manifestUrl` against `globalThis.location.href`.
+  2. Active tab hover CSS specificity (`button:hover:not(:disabled)` overrode `.tab-btn.active`) — fixed with `button.tab-btn.active, button.tab-btn.active:hover:not(:disabled)`.
+  3. Validation-failure status pill reused green `zero-llm` style — added red `.pill.error` state.
+  4. Mobile/narrow wrap polish (`overflowWrap: "anywhere"` for long citation URLs and `whiteSpace: "normal"` on sample-query chips).
+- **Verified:** **65/65 tests passed** (`core`: 28, `collector-playwright`: 21, `daemon` + `spec-conformance`: 5, `eval`: 2, `hypothesis`: 9). Live browser confirmed `Spec valid · 4 agents · front_man: triage_front`, `ABSTAIN (safety_auditor — BLOCKED [WILDCARD_WITH_CREDS])`, `0 LLM calls`, and full 5-step Observable Execution Trace with zero console errors.

@@ -43,6 +43,15 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 - Automatic code patching, PR creation, or deploy mutation
 - Vector databases, bloated agent frameworks, or server-side agent runtimes
 
+## Open Agentic Web MVP Spec Artifacts
+
+Published directly from `/` with CORS enabled for non-credentialed GET (MVP Spec §3.4):
+- `/agent-manifest.json` — public manifest (`right_fix_triage`, `front_man: triage_front`)
+- `/right_fix_triage.network.json` — 4-agent Neuro SAN JSON graph (`triage_front`, `gate_specialist`, `safety_auditor`, `hypothesis_investigator`)
+- `/links.json` — peer-network link map
+- `/runtime/runtime.js` — self-contained browser ES module runtime (validation, consent gate, execution bounds, BYOK)
+- `/site-actions.js` — typed local site actions (`list_supported_rules`, `check_cors_safety_local`, `check_csp_safety_local`, `evaluate_rules_local`, `triage_live_url`)
+
 ## Docs
 
 - [Project Log & Benchmark Report](docs/PROJECT-LOG.md)
@@ -53,15 +62,15 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 
 ## Status
 
-**v1.1 complete (`M0–M5` + `R7`–`R9` + P1 speed optimizations)**:
+**v1.2 complete — Open Agentic Web MVP Spec compliant (`M0–M6`, MIT licensed, 65/65 tests)**:
 - `@right-fix-triage/core` — Zod schemas, CORS/CSP hard guards, **`R1`–`R9`** pure rule engine (`R3` before `R1`), quiet-window guard, stratified metrics (28/28 tests).
 - `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/cookie-value redaction, attribute-only cookie parsing, legacy & modern Chromium CSP parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking, replay verifier (`R1`–`R9`, browser console replay for `R6`/`R7`/`R9`, live safety checks & demotion), `runTriageOnce`, 10-site smoke check, M2 demo (21/21 tests).
-- `@right-fix-triage/hypothesis` — Optional P1 loop with weighted `h_t` state, strict 4-tool surface, opaque `sessionHandle`, version-pinned docs (`<= 1,050` tokens), **pre-seeded Turn 0 evidence (`2.0×` fewer LLM calls)**, **`maxTokens: 300`**, **`maxTurns: 3`**, **`HypothesisCache` (`0.09 ms` repeat hit, never caches `SETTLED`)**, OpenAI-compatible router, 3 hard gates on `CONFIRM` (9/9 tests).
-- `@right-fix-triage/daemon` — `127.0.0.1` HTTP REST server + atomic JSON run store (`JsonRunStore`), optional P1 routing **only** on `NO_MATCH` with signature cache, static UI hosting (3/3 tests).
-- `@right-fix-triage/ui` — React + Vite single-page verdict workspace (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`, receipt, **Re-verify Now**, override, fixture JSON export, P1 turn trace, live session metrics).
-- `@right-fix-triage/eval` — **57 stratified fixtures** (`R1`–`R9`, 10 `NEGATIVE` quiet windows, 6 `UNKNOWN`), `pass^5: 100.0%`, median gate latency `0.17 ms`, `0.0%` quiet-window FP rate, `46.3%` actionable gate hit rate, falsification check `PASS` (2/2 tests). *(See [docs/PROJECT-LOG.md](docs/PROJECT-LOG.md) for full timeline and live Ollama benchmark.)*
+- `@right-fix-triage/hypothesis` — Optional P1 loop with weighted `h_t` state, strict 4-tool surface, opaque `sessionHandle`, version-pinned docs (`<= 1,050` tokens), pre-seeded Turn 0 evidence (`2.0×` fewer LLM calls), `maxTokens: 300`, `maxTurns: 3`, `HypothesisCache` (`0.09 ms` repeat hit, never caches `SETTLED`), OpenAI-compatible router, 3 hard gates on `CONFIRM` (9/9 tests).
+- `@right-fix-triage/daemon` — `127.0.0.1` HTTP REST server + atomic JSON run store (`JsonRunStore`), optional P1 routing **only** on `NO_MATCH`, CORS-safe public agent discovery artifacts, static UI hosting (5/5 tests incl. spec conformance).
+- `@right-fix-triage/ui` — React + Vite workspace with **3 tabs**: **Live Triage (`R1`–`R9`)**, **Agentic Web Chat** (running `/runtime/runtime.js` + `/site-actions.js` in browser with Observable Execution Trace & consent-gated Peer Site Loader), and **BYOK Settings** (Mozilla Otari, Groq OSS, OpenRouter OSS, OpenAI, Local Ollama, Custom — `localStorage` only, deletable).
+- `@right-fix-triage/eval` — **57 stratified fixtures** (`R1`–`R9`, 10 `NEGATIVE` quiet windows, 6 `UNKNOWN`), `pass^5: 100.0%`, median gate latency `0.16 ms`, `0.0%` quiet-window FP rate, `46.3%` actionable gate hit rate, falsification check `PASS` (2/2 tests). *(See [docs/PROJECT-LOG.md](docs/PROJECT-LOG.md) for full timeline and live Ollama benchmark.)*
 
-Next (Phase 2): **Chrome MV3 extension** (`chrome.debugger` / CDP) reusing `@right-fix-triage/core` unchanged.
+Next: **Public HTTPS deployment (Docker)** + **screenshots & <2 min YouTube demo video** before **Jan 11, 2027** (and optional Phase 2 **Chrome MV3 extension**).
 
 ## Quick Start
 

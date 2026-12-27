@@ -1,0 +1,85 @@
+{
+  "brand": "Right Fix Triage",
+  "networks": [
+    {
+      "name": "right_fix_triage",
+      "front_man": "triage_front",
+      "hocon": "./right_fix_triage.network.json",
+      "description": "Rule-gated website triage that settles verifiable CORS, OAuth, preflight, SPA 404, missing env, CSP, mixed content, cookie, and Chrome LNA faults, verifies fixes by replay, blocks unsafe CORS/CSP patterns, and refuses ambiguous cases honestly.",
+      "tags": [
+        "developer-tools",
+        "diagnostics",
+        "cors",
+        "oauth",
+        "csp",
+        "safety-gated",
+        "open-agentic-web"
+      ],
+      "sample_queries": [
+        "Audit Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true",
+        "Check CORS headers: Access-Control-Allow-Origin: https://evil.example with allowlist https://app.example.com",
+        "List all deterministic gate rules (R1-R9) and their refusal conditions",
+        "Check CSP directive script-src adding 'unsafe-inline'",
+        "Evaluate missing ACAO for https://app.example.com calling https://api.example.com/me"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "consent_required",
+    "deny_origins": [],
+    "note": "External agent sites are only contacted after explicit visitor consent. Visitor BYOK keys are sent exclusively to the selected inference router and never to peer sites."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "right_fix_triage",
+    "front_man": "triage_front",
+    "available": false,
+    "reason": "Public MCP facade is optional for MVP; capabilities run directly in the browser via registered local site actions."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "right_fix_triage",
+        "front_man": "triage_front",
+        "aliases": [
+          "right_fix_triage",
+          "triage_front"
+        ],
+        "url": "right_fix_triage"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "hybrid",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "list_supported_rules",
+      "check_cors_safety_local",
+      "check_csp_safety_local",
+      "evaluate_rules_local",
+      "triage_live_url"
+    ]
+  }
+}

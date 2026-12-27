@@ -421,3 +421,37 @@ summary {
   font-weight: 600;
   color: var(--text);
 }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+button.tab-btn {
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+button.tab-btn:hover:not(:disabled):not(.active) {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+button.tab-btn.active,
+button.tab-btn.active:hover:not(:disabled) {
+  background: var(--text);
+  border-color: var(--text);
+  color: #ffffff;
+}
+
+.pill.error {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}

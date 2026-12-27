@@ -120,6 +120,14 @@ async function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
   return raw === "" ? {} : JSON.parse(raw);
 }
 
+const PUBLIC_AGENT_ARTIFACTS = new Set([
+  "/agent-manifest.json",
+  "/right_fix_triage.network.json",
+  "/links.json",
+  "/runtime/runtime.js",
+  "/site-actions.js"
+]);
+
 function tryServeStatic(
   staticDir: string | undefined,
   pathname: string,
@@ -133,9 +141,15 @@ function tryServeStatic(
 
   if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
     const ext = path.extname(candidate).toLowerCase();
-    res.writeHead(200, {
+    const headers: Record<string, string> = {
       "content-type": STATIC_MIME[ext] ?? "application/octet-stream"
-    });
+    };
+    // Public non-credentialed Open Agentic Web artifacts permit cross-origin GET
+    // without credentials (MVP Spec §3.4; never combined with ACAC: true).
+    if (PUBLIC_AGENT_ARTIFACTS.has(pathname)) {
+      headers["access-control-allow-origin"] = "*";
+    }
+    res.writeHead(200, headers);
     fs.createReadStream(candidate).pipe(res);
     return true;
   }

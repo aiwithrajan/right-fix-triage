@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { AgentChatPanel } from "./AgentChatPanel.js";
+import { ByokPanel, loadByokProfile, type ByokProfile } from "./ByokPanel.js";
 import type { RunRecord, SessionMetrics } from "./types.js";
 
 function getOrCreateSessionId(): string {
@@ -55,6 +57,8 @@ function downloadEvalFixture(run: RunRecord): void {
 
 export function App() {
   const [sessionId] = useState(getOrCreateSessionId);
+  const [activeTab, setActiveTab] = useState<"triage" | "chat" | "byok">("triage");
+  const [byokProfile, setByokProfile] = useState<ByokProfile | null>(loadByokProfile);
   const [daemonOk, setDaemonOk] = useState<boolean | null>(null);
   const [p1Configured, setP1Configured] = useState(false);
   const [url, setUrl] = useState("");
@@ -234,6 +238,37 @@ export function App() {
         </div>
       </header>
 
+      <nav className="tabs" aria-label="Workspace views">
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === "triage" ? "active" : ""}`}
+          onClick={() => setActiveTab("triage")}
+        >
+          Live Triage (R1–R9)
+        </button>
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === "chat" ? "active" : ""}`}
+          onClick={() => setActiveTab("chat")}
+        >
+          Agentic Web Chat
+        </button>
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === "byok" ? "active" : ""}`}
+          onClick={() => setActiveTab("byok")}
+        >
+          BYOK Settings{byokProfile?.apiKey ? " •" : ""}
+        </button>
+      </nav>
+
+      {activeTab === "chat" && <AgentChatPanel byokProfile={byokProfile} />}
+      {activeTab === "byok" && (
+        <ByokPanel profile={byokProfile} onChange={setByokProfile} />
+      )}
+
+      {activeTab === "triage" && (
+      <>
       <section className="card">
         <h2>Inspect Live URL (Read-Only)</h2>
         <form onSubmit={(e) => void handleSubmit(e)}>
@@ -606,6 +641,8 @@ export function App() {
             ))}
           </div>
         </section>
+      )}
+      </>
       )}
     </div>
   );
