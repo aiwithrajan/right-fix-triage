@@ -11,6 +11,9 @@ import { r3Preflight } from "./r3-preflight.js";
 import { r4SpaShell404 } from "./r4-spa-shell-404.js";
 import { r5MissingEnv } from "./r5-missing-env.js";
 import { r6CspBlock } from "./r6-csp-block.js";
+import { r7MixedContent } from "./r7-mixed-content.js";
+import { r8CookieSameSite } from "./r8-cookie-samesite.js";
+import { r9ChromeLna } from "./r9-chrome-lna.js";
 import type { GateEvaluation, GateRule } from "./types.js";
 
 export * from "./types.js";
@@ -20,7 +23,10 @@ export {
   r3Preflight,
   r4SpaShell404,
   r5MissingEnv,
-  r6CspBlock
+  r6CspBlock,
+  r7MixedContent,
+  r8CookieSameSite,
+  r9ChromeLna
 };
 
 export const DEFAULT_RULES: readonly GateRule[] = [
@@ -29,7 +35,10 @@ export const DEFAULT_RULES: readonly GateRule[] = [
   r2RedirectUri,
   r4SpaShell404,
   r5MissingEnv,
-  r6CspBlock
+  r6CspBlock,
+  r7MixedContent,
+  r8CookieSameSite,
+  r9ChromeLna
 ];
 
 function isQuietWindow(facts: Facts): boolean {

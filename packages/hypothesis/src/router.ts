@@ -52,6 +52,7 @@ export interface OpenAICompatibleConfig {
   apiKey?: string;
   model?: string;
   timeoutMs?: number;
+  maxTokens?: number;
 }
 
 const SYSTEM_PROMPT = [
@@ -70,6 +71,7 @@ export class OpenAICompatibleRouter implements LlmRouter {
   private readonly apiKey: string | undefined;
   private readonly model: string;
   private readonly timeoutMs: number;
+  private readonly maxTokens: number;
 
   constructor(config: OpenAICompatibleConfig = {}) {
     this.baseUrl = (
@@ -79,7 +81,8 @@ export class OpenAICompatibleRouter implements LlmRouter {
     ).replace(/\/+$/, "");
     this.apiKey = config.apiKey ?? process.env["OPENAI_API_KEY"];
     this.model = config.model ?? process.env["OPENAI_MODEL"] ?? "gpt-4o-mini";
-    this.timeoutMs = config.timeoutMs ?? 20000;
+    this.timeoutMs = config.timeoutMs ?? 8000;
+    this.maxTokens = config.maxTokens ?? 300;
   }
 
   get configured(): boolean {
@@ -100,6 +103,7 @@ export class OpenAICompatibleRouter implements LlmRouter {
       body: JSON.stringify({
         model: this.model,
         temperature: 0,
+        max_tokens: this.maxTokens,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },

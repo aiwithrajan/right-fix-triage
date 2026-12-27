@@ -54,3 +54,46 @@ export function truncateSnippet(text: string, maxBytes = 2048): string {
   }
   return text.slice(0, maxBytes);
 }
+
+/**
+ * Extracts ONLY cookie name + security attributes from raw Set-Cookie headers.
+ * Cookie values are intentionally discarded so secrets never enter Facts or logs.
+ */
+export function parseCookieAttributes(
+  setCookieValues: readonly string[]
+): Array<{ name: string; sameSite?: string; secure: boolean; httpOnly: boolean }> {
+  const results: Array<{
+    name: string;
+    sameSite?: string;
+    secure: boolean;
+    httpOnly: boolean;
+  }> = [];
+
+  for (const raw of setCookieValues) {
+    const parts = raw.split(";").map((p) => p.trim()).filter(Boolean);
+    const nameValue = parts[0];
+    if (!nameValue) continue;
+    const eqIndex = nameValue.indexOf("=");
+    const name = (eqIndex >= 0 ? nameValue.slice(0, eqIndex) : nameValue).trim();
+    if (!name) continue;
+
+    let sameSite: string | undefined;
+    let secure = false;
+    let httpOnly = false;
+
+    for (const attr of parts.slice(1)) {
+      const lower = attr.toLowerCase();
+      if (lower === "secure") {
+        secure = true;
+      } else if (lower === "httponly") {
+        httpOnly = true;
+      } else if (lower.startsWith("samesite=")) {
+        sameSite = attr.slice("samesite=".length).trim();
+      }
+    }
+
+    results.push({ name, sameSite, secure, httpOnly });
+  }
+
+  return results;
+}

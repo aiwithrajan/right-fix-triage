@@ -10,7 +10,12 @@ import {
 import { chromium, type Browser, type Request, type Response } from "playwright-core";
 import { resolveBrowserLaunchHint } from "./browser-resolver.js";
 import { parseCspConsoleMessage } from "./csp-parser.js";
-import { redactHeaders, redactUrl, truncateSnippet } from "./redact.js";
+import {
+  parseCookieAttributes,
+  redactHeaders,
+  redactUrl,
+  truncateSnippet
+} from "./redact.js";
 
 export interface PlaywrightCollectorOptions {
   executablePath?: string;
@@ -183,6 +188,14 @@ export class PlaywrightFactsCollector implements FactsCollector {
       const finalRequest = mainResponse.request();
       const rawReqHeaders = await finalRequest.allHeaders();
       const rawResHeaders = await mainResponse.allHeaders();
+      const resHeadersArray = await mainResponse.headersArray().catch(() => []);
+      const setCookieHeaders = resHeadersArray
+        .filter((h) => h.name.toLowerCase() === "set-cookie")
+        .map((h) => h.value);
+      const cookieAttributes =
+        setCookieHeaders.length > 0
+          ? parseCookieAttributes(setCookieHeaders)
+          : undefined;
       const mime = (rawResHeaders["content-type"] ?? "").trim().toLowerCase();
       const redirects = await buildRedirectChain(finalRequest);
 
@@ -261,7 +274,8 @@ export class PlaywrightFactsCollector implements FactsCollector {
           status: mainResponse.status(),
           mime,
           headers: redactHeaders(rawResHeaders),
-          bodySnippet
+          bodySnippet,
+          cookieAttributes
         },
         redirects,
         consoleErrors,

@@ -50,6 +50,13 @@ export const OAuthContextSchema = z.object({
   registeredRedirectUris: z.array(z.string()).optional()
 });
 
+export const CookieAttributeSchema = z.object({
+  name: z.string().min(1),
+  sameSite: z.string().optional(),
+  secure: z.boolean(),
+  httpOnly: z.boolean()
+});
+
 export const FactsSchema = z.object({
   url: z.string().url(),
   request: z.object({
@@ -62,7 +69,8 @@ export const FactsSchema = z.object({
     status: z.number().int().min(100).max(599),
     mime: z.string(),
     headers: HeaderMapSchema,
-    bodySnippet: z.string().max(2048).optional()
+    bodySnippet: z.string().max(2048).optional(),
+    cookieAttributes: z.array(CookieAttributeSchema).optional()
   }),
   redirects: z.array(RedirectHopSchema),
   consoleErrors: z.array(ConsoleErrorSchema),
@@ -79,6 +87,7 @@ export type ConsoleError = z.infer<typeof ConsoleErrorSchema>;
 export type StackFrame = z.infer<typeof StackFrameSchema>;
 export type PreflightFacts = z.infer<typeof PreflightFactsSchema>;
 export type OAuthContext = z.infer<typeof OAuthContextSchema>;
+export type CookieAttribute = z.infer<typeof CookieAttributeSchema>;
 export type Facts = z.infer<typeof FactsSchema>;
 
 export function normalizeHeaders(

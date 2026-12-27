@@ -8,6 +8,7 @@ import {
 } from "@right-fix-triage/collector-playwright";
 import { evaluateGate, finalizeVerdict } from "@right-fix-triage/core";
 import {
+  HypothesisCache,
   OpenAICompatibleRouter,
   runHypothesisLoop,
   type HypothesisTurnLog,
@@ -172,6 +173,7 @@ export async function createDaemon(
   const verifier =
     opts.verifier ?? new PlaywrightVerifier({ defaultTimeoutMs: 12000 });
   const router = opts.router ?? new OpenAICompatibleRouter();
+  const hypothesisCache = new HypothesisCache();
   const ownsPlaywright = !opts.collector && !opts.verifier;
 
   const server = http.createServer(async (req, res) => {
@@ -236,7 +238,11 @@ export async function createDaemon(
 
         // Only enter P1 when Stage 0 found NO_MATCH and user opted in
         if (body.enableP1 === true && result.evaluation.outcome === "NO_MATCH") {
-          const p1 = await runHypothesisLoop(result.facts, router);
+          const p1 = await runHypothesisLoop(result.facts, router, {
+            cache: hypothesisCache,
+            preseedEvidence: true,
+            maxTurns: 3
+          });
           finalVerdict = p1.verdict;
           hypothesisTurns = p1.turns;
           if (p1.verdict.kind === "HYPOTHESIS") {

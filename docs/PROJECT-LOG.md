@@ -1,0 +1,118 @@
+# Right Fix Triage — Project Log & Benchmark Report
+
+> Living chronological log documenting every milestone, design choice, bug caught, test result, and speed benchmark from project start. Keep updating this file whenever a milestone or optimization lands.
+
+---
+
+## Timeline Overview
+
+| # | Date / Time (IST) | Commit | Phase | Summary |
+|---|---|---|---|---|
+| 1 | `2026-12-28 02:18` | — | Discovery | Read source docs (`Retrieving-the-Right-Fix.md`, `PRD-Right-Fix-Triage.md`, `Tech-Stack-Right-Fix-Triage.md`) |
+| 2 | `2026-12-28 02:28` | — | Design | Created complete SDD covering 10 software design types; selected Iterative + Incremental + Eval-Gated SDLC (`M0 → M5`) |
+| 3 | `2026-12-28 02:35` | `5ea64e1` | Repo Setup | Privacy-scanned docs, initialized public repo `aiwithrajan/right-fix-triage`, pushed `README.md`, `.gitignore`, and `docs/` |
+| 4 | `2026-12-28 02:40` | `5f07b82` | **M0** | Built `@right-fix-triage/core` (Zod schemas, JSON Schema export, CORS/CSP hard guards, `R1`–`R6`, metrics, Vitest snapshots — **28/28 tests**) |
+| 5 | `2026-12-28 02:43` | `d3cd7e8` | **M1** | Built `@right-fix-triage/collector-playwright` (CDP collector, redaction, CSP parser, preflight probe, browser auto-resolver, 10-site smoke check — **43/43 tests**) |
+| 6 | `2026-12-28 02:46` | `b83b140` | **M2** | Added `PlaywrightVerifier`, replay safety checks, `SETTLED → ABSTAIN` demotion, `runTriageOnce`, CLI demo (**48/48 tests**) |
+| 7 | `2026-12-28 02:54` | `4a511b4` | **M3** | Built `@right-fix-triage/daemon` (`127.0.0.1` API + atomic JSON store) & `@right-fix-triage/ui` (React + Vite single-page workspace); live browser-verified (**50/50 tests**) |
+| 8 | `2026-12-28 02:58` | `9806171` | **M4** | Built `@right-fix-triage/eval` (48 stratified fixtures, validity metadata, `NEGATIVE` quiet-window slice, `pass^5`, risk–coverage curve, falsification check — **52/52 tests**) |
+| 9 | `2026-12-28 03:01` | `c16a943` | **M5** | Built `@right-fix-triage/hypothesis` (weighted `h_t` state, strict 4-tool surface, opaque `sessionHandle`, version-pinned docs `<=1,050` tokens, OpenAI-compatible router, 3 hard gates on `CONFIRM`), wired optionally into daemon & UI (**61/61 tests**) |
+| 10 | `2026-12-28 03:11` | *(this commit)* | **M5.1 Speed + Rules** | Expanded deterministic gate to **`R1`–`R9`**, added P1 evidence pre-seeding, `max_tokens: 300`, `maxTurns: 3`, `timeoutMs: 8000`, `HypothesisCache`, 57 eval scenarios, and live Ollama benchmark (**63/63 tests**) |
+
+---
+
+## Detailed Step-by-Step Log
+
+### 1. Discovery & Grounding
+- Read all three reference documents:
+  - `docs/Retrieving-the-Right-Fix.md` (research report: retrieval vs. attribution vs. verification, freshness cliff, unsafe CORS fixes, evaluation gap, hard refusals).
+  - `docs/PRD-Right-Fix-Triage.md` (Draft v0.1: `R1`–`R6`, `FR-1`–`FR-7`, non-goals, falsification condition, `M0`–`M5`).
+  - `docs/Tech-Stack-Right-Fix-Triage.md` (TypeScript, Zod, Playwright/CDP first, Chrome MV3 extension Phase 2, no vector DB, no LangChain, no blog corpus).
+
+### 2. Software Design & SDLC
+- Authored `docs/SOFTWARE-DESIGN.md` covering all 10 standard software design views (HLD, LLD, Data/ER, API/Contracts, State/Sequence, Algorithms `R1`–`R6` + P1, Security/Safety, UI/UX, Test/Eval, Deployment/Observability).
+- Identified core vs. deferred designs: **5 designs** needed for M0–M2 demo, **9** for full local v1, **10th** (cloud/MV3 packaging) deferred to Phase 2.
+- Chose **Iterative & Incremental SDLC (Agile) with TDD / Evaluation-Gated Milestones** (`M0 → M5`).
+
+### 3. GitHub Public Repository (`5ea64e1`)
+- Privacy scan verified zero secrets, tokens, emails, or local home paths.
+- Created public repo: `https://github.com/aiwithrajan/right-fix-triage` on branch `main`.
+- Initial commit contained `README.md`, `.gitignore`, and all 4 markdown docs inside `docs/`.
+
+### 4. M0 — `@right-fix-triage/core` (`5f07b82`)
+- **Built:** Zod schemas (`Facts`, `Receipt`, strict 3-way `Verdict` with `superRefine` blocking `SETTLED` without `replayed: true && passed: true && safetyCheckPassed !== false`), JSON Schema exporter, `cors-guard.ts` (`WILDCARD_WITH_CREDS`, `UNCHECKED_REFLECTION`, `MISSING_VARY_ORIGIN`, `NULL_ORIGIN`), `csp-guard.ts` (`UNSAFE_CSP_DIRECTIVE`), rules `R1`–`R6`, quiet-window guard, stratified metrics helpers.
+- **Environment note:** Local Node is `v20.18.0` (doc listed `22+`); set `engines.node >= 20.18.0` and avoided Node 22-only APIs.
+- **Fix during M0:** Added `"DOM"` to `tsconfig.base.json` `lib` so standard `URL` and `performance` types resolve cleanly in both Node and browser consumers.
+- **Verified:** `typecheck` OK, `build` OK, **28/28 tests + 6/6 snapshots passed**.
+
+### 5. M1 — `@right-fix-triage/collector-playwright` (`d3cd7e8`)
+- **Built:** `PlaywrightFactsCollector` (implements `FactsCollector`), `browser-resolver.ts` (reuses cached Playwright Chromium binary — zero extra download), `redact.ts` (strips secret headers/query params), `csp-parser.ts`, `OPTIONS` preflight probe, redirect-hop `acaoPresent` tracking, `smoke.ts`.
+- **2 real bugs caught & fixed by Chromium integration tests:**
+  1. **Rule shadowing:** `R1` fired before `R3` when an `OPTIONS` preflight failed on an endpoint also missing `ACAO`. Moved `r3Preflight` ahead of `r1CorsMissing` in `registry.ts`.
+  2. **Modern Chromium CSP phrasing:** Newer Chromium logs `Loading the script '...' violates ... The action has been blocked.` rather than `Refused to load ... because it violates ...`. Added both formats and fallback directive note (`script-src-elem`).
+- **Verified:** **43/43 tests passed**. Live smoke check across **10 public sites**: **10/10 HTTP 200, 0 false positives, 0 LLM calls, gate latency 0.51–4.93 ms**.
+
+### 6. M2 — Replay Verifier & Demotion (`b83b140`)
+- **Built:** `PlaywrightVerifier` (uses `fetch` for HTTP rules, real Chromium for console-based rules), safety check on the **actual replayed response**, `runTriageOnce`, CLI demo (`demo.ts`).
+- **Demo results:**
+  - `R1 broken (missing ACAO)` → `MATCHED`, `replayed: true`, `safetyPassed: true`, **`ABSTAIN` (demoted)**, `modelInvoked: false`
+  - `R1 unsafe fix ('*' + creds)` → `MATCHED`, `replayed: true`, **`safetyPassed: false`**, **`ABSTAIN` (blocked)**, `modelInvoked: false`
+  - `R1 safe fix (allowlist + Vary)` → `MATCHED`, `replayed: true`, `safetyPassed: true`, **`SETTLED`**, `modelInvoked: false`
+  - `R4 fixed (real JS MIME)` → `MATCHED`, `replayed: true`, `safetyPassed: true`, **`SETTLED`**, `modelInvoked: false`
+- **Verified:** **48/48 tests passed**.
+
+### 7. M3 — Local Daemon & React/Vite UI (`4a511b4`)
+- Synced `docs/SOFTWARE-DESIGN.md` with `R3 → R1` rule order and `Node >= 20.18.0`.
+- **Built:**
+  - `@right-fix-triage/daemon`: `127.0.0.1` HTTP server, `JsonRunStore` (atomic temp-file + rename persistence), REST endpoints (`/api/health`, `/api/triage`, `/api/runs/:id/reverify`, `/api/runs/:id/override`, `/api/sessions/:id/metrics`, `/api/sessions/:id/runs`), static UI hosting.
+  - `@right-fix-triage/ui`: single-page verdict workspace (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`, `Missing observation`, `Deterministic — 0 LLM calls`, receipt card, **Re-verify Now**, override form, eval fixture export, session history).
+- **Verified:** **50/50 tests passed**, Vite production build (`49.71 kB` gzipped JS). **Live browser verified** at `http://127.0.0.1:4321` against `https://example.com` (`ABSTAIN`, `4.90 ms`, zero console/layout errors).
+
+### 8. M4 — Evaluation Harness (`9806171`)
+- **Built:** `@right-fix-triage/eval` with 48 stratified fixtures (`R1`–`R6`, 10 `NEGATIVE` quiet windows, 6 `UNKNOWN`), validity metadata, real `cors-guard.ts` check on replay fixtures, `pass^5`, staleness slice, risk–coverage curve, falsification check.
+- **Baseline results (48 scenarios):** `pass^5: 100.0%`, median latency `0.12 ms`, actionable gate hit rate `50.0%` (`33.3%` overall), quiet-window FP rate **`0.0%`**, older-but-valid slice `100.0%`, falsification check **`PASS`**.
+- **Verified:** **52/52 tests passed**.
+
+### 9. M5 — Optional P1 Hypothesis Loop (`c16a943`)
+- **Built:** `@right-fix-triage/hypothesis` with weighted `h_t` clusters, strict 4-tool allowlist (`inspect_console`, `inspect_network`, `inspect_redirects`, `assert_header`), explicit opaque `sessionHandle`, version-pinned docs snapshot (no blogs, `superseded` excluded, `<= 1,050` tokens/lookup), `OpenAICompatibleRouter`, and 3 hard gates on `CONFIRM` (evidence closure, pinned doc citation, CORS safety block).
+- Wired optionally into daemon & UI (`enableP1: true` runs **only** on `NO_MATCH`, never on rule hits or quiet windows). Fixed root `npm run build` to run in topological order across all 6 workspaces.
+- **Verified:** **61/61 tests passed**.
+
+### 10. M5.1 — Extra Deterministic Rules (`R7`–`R9`) & P1 Speed Optimization
+- **Why:** Reduce LLM calls and latency safely without sacrificing precision or safety.
+- **New deterministic rules (`~0.17 ms` vs seconds on LLM):**
+  - **`R7` — Mixed Content block:** HTTPS page loading insecure `http://` resource (refuses `localhost`/`127.0.0.1` dev targets).
+  - **`R8` — Cookie `SameSite=None` without `Secure`:** parses **attributes only** (`name`, `sameSite`, `secure`, `httpOnly` — cookie values are discarded and stay `[REDACTED]`); refuses on plain `http://`.
+  - **`R9` — Chrome Local Network Access (LNA) permission denial:** detects Chrome 142+ `unknown` / `local-network` / `loopback` address-space denials; refuses on non-HTTPS origin.
+  - Updated `PlaywrightVerifier` to replay `R7` & `R9` in browser console and parse `Set-Cookie` attributes via `res.headers.getSetCookie()` for `R8`.
+- **P1 speed optimizations:**
+  - **`preseedEvidence: true` (default):** runs the 3 free deterministic observations (`inspect_console`, `inspect_network`, `inspect_redirects`) + initial pinned doc lookup **before Turn 1** — cuts 2–3 LLM calls down to **1 turn**.
+  - **`maxTokens: 300`** & **`timeoutMs: 8000`** defaults in `OpenAICompatibleRouter` (compact JSON = lower generation latency).
+  - **`maxTurns: 3`** default (down from `5`).
+  - **`HypothesisCache`:** in-memory SHA-256 signature cache `(docsVersion, method, status, mime, redirectShape, normalizedErrors)` wired into daemon (TTL 10m, max 200 entries; **hard-blocked from ever caching `SETTLED`**).
+
+#### Measured M5.1 Evaluation Report (57 Stratified Scenarios)
+- **Scenarios:** `57` (`R1`–`R9`, 10 `NEGATIVE`, 6 `UNKNOWN`) | **`pass^5`:** `100.0%`
+- **Gate Hit Rate:** `33.3%` overall | `46.3%` actionable (`R1`–`R9`)
+- **Median Gate Latency:** **`0.17 ms`**
+- **Quiet-Window FP Rate (`NEGATIVE`, N=10):** **`0.0%`**
+- **Older-but-Valid Slice (N=51):** **`100.0%`**
+- **Per-class accuracy & evidence closure:** **`100.0%`** across all 11 classes (`R7`/`R8`/`R9` abstention `66.7%` each, matching 2 refusal/demotion cases per 3 scenarios)
+- **Falsification Check:** **`PASS`**
+
+#### Measured P1 Speed Benchmark (`npm run bench -w @right-fix-triage/hypothesis`)
+
+| Mode | LLM Calls | Cache Hit | Elapsed | Verdict | Doc Tokens |
+|---|---:|---|---:|---|---:|
+| Baseline (`preseedEvidence: false`, 400 ms/call) | 2 | `false` | `809.7 ms` | `HYPOTHESIS` | 215 |
+| Optimized (`preseedEvidence: true`, `maxTurns: 3`) | **1** | `false` | **`404.9 ms` (`2.0×` faster)** | `HYPOTHESIS` | 335 |
+| Optimized (repeat signature cached) | **0** | **`true`** | **`0.09 ms`** | `HYPOTHESIS` | 335 |
+| Live local Ollama (`gemma:2b`, Intel i7-8850H CPU, `maxTokens: 300`) | 1 | `false` | `20008.9 ms` (timeout) | **`ABSTAIN`** (safe) | 335 |
+
+**Key takeaway from live benchmark:** On this Intel Core i7-8850H (16 GB RAM, CPU-only), even `gemma:2b` exceeded a 20s timeout on structured JSON generation — and P1 failed safely to `ABSTAIN` with zero hallucinations or crashes. For hackathon deployment, host the **Node + Playwright app container separately** and point P1 at a **fast hosted open-weights API (Groq / OpenRouter)** via `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `OPENAI_MODEL`, keeping Stage 0 (`R1`–`R9`, `0.17 ms`) as the zero-LLM primary path.
+
+---
+
+## Caveats & Known Limits
+- M4 metrics use curated synthetic fixtures validating the gate, safety, and receipt contract; real-world `gateHitRate` and `humanOverrideRate` must be tracked in live sessions via the UI.
+- Phase 2 (Chrome MV3 extension using `chrome.debugger`) is not yet built — required for observing authenticated user tabs and `localhost` sessions when deployed remotely.

@@ -6,7 +6,17 @@ export const ReplayFixtureSchema = z.object({
     status: z.number().int().min(100).max(599),
     mime: z.string(),
     headers: z.record(z.string(), z.string()),
-    bodySnippet: z.string().optional()
+    bodySnippet: z.string().optional(),
+    cookieAttributes: z
+      .array(
+        z.object({
+          name: z.string().min(1),
+          sameSite: z.string().optional(),
+          secure: z.boolean(),
+          httpOnly: z.boolean()
+        })
+      )
+      .optional()
   }),
   consoleErrors: z
     .array(

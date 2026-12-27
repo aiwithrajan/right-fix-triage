@@ -7,9 +7,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const fixturesPath = path.resolve(__dirname, "../fixtures/scenarios.json");
 
 describe("M4 Evaluation Harness", () => {
-  it("loads 48 stratified scenarios passing Zod validity schema", () => {
+  it("loads 57 stratified scenarios passing Zod validity schema", () => {
     const scenarios = loadScenarios(fixturesPath);
-    expect(scenarios).toHaveLength(48);
+    expect(scenarios).toHaveLength(57);
     expect(scenarios.filter((s) => s.isNegativeWindow)).toHaveLength(10);
     expect(scenarios.every((s) => s.validity.version.length > 0)).toBe(true);
   });

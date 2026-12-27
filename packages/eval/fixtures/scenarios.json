@@ -763,6 +763,224 @@
   },
 
   {
+    "id": "r7-01-mixed-content-script",
+    "description": "HTTPS page loading insecure http:// script settles when upgraded",
+    "errorClass": "R7",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/checkout",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Mixed Content: The page at 'https://app.example.com/checkout' was loaded over HTTPS, but requested an insecure script 'http://cdn.example.com/pay.js'. This request has been blocked."
+        }
+      ]
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R7",
+    "validity": { "version": "mdn-mixed-content-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r7-02-mixed-content-localhost-refused",
+    "description": "Mixed content targeting localhost abstains (may be intentional local dev)",
+    "errorClass": "R7",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Mixed Content: requested an insecure resource 'http://127.0.0.1:8080/api'."
+        }
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R7",
+    "validity": { "version": "mdn-mixed-content-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r7-03-mixed-content-replay-still-fails",
+    "description": "Replay still emitting mixed content error demotes to ABSTAIN",
+    "errorClass": "R7",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/docs",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Mixed Content: requested an insecure image 'http://img.example.com/logo.png'."
+        }
+      ]
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "consoleErrors": [
+        {
+          "text": "Mixed Content: requested an insecure image 'http://img.example.com/logo.png'."
+        }
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R7",
+    "validity": { "version": "mdn-mixed-content-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+
+  {
+    "id": "r8-01-cookie-samesite-none-insecure",
+    "description": "HTTPS Set-Cookie SameSite=None without Secure settles once Secure added",
+    "errorClass": "R8",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/login",
+      "request": { "method": "POST", "headers": {} },
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": { "set-cookie": "[REDACTED]" },
+        "cookieAttributes": [{ "name": "sid", "sameSite": "None", "secure": false, "httpOnly": true }]
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "replayFixture": {
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": { "set-cookie": "[REDACTED]" },
+        "cookieAttributes": [{ "name": "sid", "sameSite": "None", "secure": true, "httpOnly": true }]
+      }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R8",
+    "validity": { "version": "rfc6265bis-samesite", "validFrom": "2020-02-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r8-02-cookie-samesite-on-http-refused",
+    "description": "SameSite=None cookie over plain HTTP abstains (needs HTTPS first)",
+    "errorClass": "R8",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "http://api.example.com/login",
+      "request": { "method": "POST", "headers": {} },
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": { "set-cookie": "[REDACTED]" },
+        "cookieAttributes": [{ "name": "sid", "sameSite": "None", "secure": false, "httpOnly": true }]
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R8",
+    "validity": { "version": "rfc6265bis-samesite", "validFrom": "2020-02-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r8-03-cookie-replay-missing-secure-demoted",
+    "description": "Replay still missing Secure attribute demotes R8 to ABSTAIN",
+    "errorClass": "R8",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/auth",
+      "request": { "method": "POST", "headers": {} },
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": { "set-cookie": "[REDACTED]" },
+        "cookieAttributes": [{ "name": "auth", "sameSite": "None", "secure": false, "httpOnly": true }]
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "replayFixture": {
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": { "set-cookie": "[REDACTED]" },
+        "cookieAttributes": [{ "name": "auth", "sameSite": "None", "secure": false, "httpOnly": true }]
+      }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R8",
+    "validity": { "version": "rfc6265bis-samesite", "validFrom": "2020-02-01", "stillValidWhenOld": true }
+  },
+
+  {
+    "id": "r9-01-chrome-lna-unknown-space",
+    "description": "Chrome 142+ LNA unknown address-space permission block settles once granted",
+    "errorClass": "R9",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://studio.example.com/",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        { "text": "Permission was denied for this request to access the 'unknown' address space." }
+      ]
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R9",
+    "validity": { "version": "chrome-lna-142", "validFrom": "2025-10-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r9-02-chrome-lna-http-refused",
+    "description": "LNA denial on non-HTTPS page abstains",
+    "errorClass": "R9",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "http://studio.example.com/",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        { "text": "Permission was denied for this request to access the 'loopback' address space." }
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R9",
+    "validity": { "version": "chrome-lna-142", "validFrom": "2025-10-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r9-03-chrome-lna-replay-still-denied",
+    "description": "Replay still denied by Chrome LNA demotes to ABSTAIN",
+    "errorClass": "R9",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://studio.example.com/local",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        { "text": "Permission was denied for this request to access the 'local-network' address space." }
+      ]
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "consoleErrors": [
+        { "text": "Permission was denied for this request to access the 'local-network' address space." }
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R9",
+    "validity": { "version": "chrome-lna-142", "validFrom": "2025-10-01", "stillValidWhenOld": true }
+  },
+
+  {
     "id": "neg-01-healthy-html-dashboard",
     "description": "Quiet window: healthy HTML dashboard",
     "errorClass": "NEGATIVE",

@@ -1,5 +1,6 @@
 import type { Facts } from "@right-fix-triage/core";
 import { describe, expect, it } from "vitest";
+import { HypothesisCache } from "../src/cache.js";
 import { runHypothesisLoop } from "../src/loop.js";
 import { PinnedSnapshotRetriever } from "../src/retrieval.js";
 import type { LlmRouter, TurnDecision } from "../src/router.js";
@@ -107,12 +108,48 @@ describe("P1 Hypothesis Loop (M5)", () => {
       }
     ]);
 
-    const result = await runHypothesisLoop(sampleFacts, router);
+    const result = await runHypothesisLoop(sampleFacts, router, {
+      preseedEvidence: false
+    });
     expect(result.verdict.kind).toBe("HYPOTHESIS");
     expect(result.verdict.modelInvoked).toBe(true);
     expect(result.turns).toHaveLength(2);
+    expect(result.llmCalls).toBe(2);
     expect(result.state.docTokensUsed).toBeGreaterThan(0);
     expect(result.state.docTokensUsed).toBeLessThanOrEqual(1050);
+  });
+
+  it("preseedEvidence cuts LLM calls to 1 turn and cache eliminates repeat calls", async () => {
+    const cache = new HypothesisCache();
+    const oneTurnRouter = makeScriptedRouter([
+      {
+        action: "CONFIRM",
+        reasoning: "Turn 1 already has pre-seeded evidence and pinned docs",
+        cause:
+          "Likely blocked by Chrome 142+ Local Network Access permission prompt for loopback request.",
+        citedEvidence: [
+          "inspect_console: 1 error(s): TypeError: Failed to fetch (loopback)"
+        ],
+        citations: ["https://developer.chrome.com/blog/local-network-access"],
+        confidence: 0.65
+      }
+    ]);
+
+    const first = await runHypothesisLoop(sampleFacts, oneTurnRouter, {
+      preseedEvidence: true,
+      cache
+    });
+    expect(first.verdict.kind).toBe("HYPOTHESIS");
+    expect(first.llmCalls).toBe(1);
+    expect(first.cacheHit).toBe(false);
+
+    const second = await runHypothesisLoop(sampleFacts, oneTurnRouter, {
+      preseedEvidence: true,
+      cache
+    });
+    expect(second.verdict.kind).toBe("HYPOTHESIS");
+    expect(second.llmCalls).toBe(0);
+    expect(second.cacheHit).toBe(true);
   });
 
   it("downgrades CONFIRM to ABSTAIN when evidence is fabricated / uncollected", async () => {
@@ -128,7 +165,9 @@ describe("P1 Hypothesis Loop (M5)", () => {
       }
     ]);
 
-    const result = await runHypothesisLoop(sampleFacts, router);
+    const result = await runHypothesisLoop(sampleFacts, router, {
+      preseedEvidence: false
+    });
     expect(result.verdict.kind).toBe("ABSTAIN");
     if (result.verdict.kind === "ABSTAIN") {
       expect(result.verdict.reason).toContain("evidence closure failed");
@@ -153,7 +192,9 @@ describe("P1 Hypothesis Loop (M5)", () => {
       }
     ]);
 
-    const result = await runHypothesisLoop(sampleFacts, router);
+    const result = await runHypothesisLoop(sampleFacts, router, {
+      preseedEvidence: false
+    });
     expect(result.verdict.kind).toBe("ABSTAIN");
     if (result.verdict.kind === "ABSTAIN") {
       expect(result.verdict.reason).toContain("documentation source");
@@ -182,7 +223,9 @@ describe("P1 Hypothesis Loop (M5)", () => {
       }
     ]);
 
-    const result = await runHypothesisLoop(sampleFacts, router);
+    const result = await runHypothesisLoop(sampleFacts, router, {
+      preseedEvidence: false
+    });
     expect(result.verdict.kind).toBe("ABSTAIN");
     if (result.verdict.kind === "ABSTAIN") {
       expect(result.verdict.safetyViolations?.[0]?.code).toBe(
@@ -219,7 +262,8 @@ describe("P1 Hypothesis Loop (M5)", () => {
     ]);
 
     const result = await runHypothesisLoop(sampleFacts, loopRouter, {
-      maxTurns: 2
+      maxTurns: 2,
+      preseedEvidence: false
     });
     expect(result.verdict.kind).toBe("ABSTAIN");
     if (result.verdict.kind === "ABSTAIN") {

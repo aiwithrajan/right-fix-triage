@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseCspConsoleMessage } from "../src/csp-parser.js";
-import { redactHeaders, redactUrl, truncateSnippet } from "../src/redact.js";
+import {
+  parseCookieAttributes,
+  redactHeaders,
+  redactUrl,
+  truncateSnippet
+} from "../src/redact.js";
 
 describe("Redaction helpers", () => {
   it("redacts sensitive headers and lowercases keys", () => {
@@ -32,6 +37,18 @@ describe("Redaction helpers", () => {
 
   it("truncates snippets to maxBytes", () => {
     expect(truncateSnippet("x".repeat(3000), 2048)).toHaveLength(2048);
+  });
+
+  it("extracts cookie attributes without retaining cookie values", () => {
+    const attrs = parseCookieAttributes([
+      "sid=SUPER_SECRET_VALUE; SameSite=None; HttpOnly",
+      "prefs=dark; SameSite=Lax; Secure"
+    ]);
+    expect(attrs).toEqual([
+      { name: "sid", sameSite: "None", secure: false, httpOnly: true },
+      { name: "prefs", sameSite: "Lax", secure: true, httpOnly: false }
+    ]);
+    expect(JSON.stringify(attrs)).not.toContain("SUPER_SECRET_VALUE");
   });
 });
 

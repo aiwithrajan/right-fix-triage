@@ -54,26 +54,27 @@ describe("Daemon REST API (M3)", () => {
       configured: true,
       async nextTurn(input) {
         routerCalls += 1;
-        if (input.state.turn === 1) {
-          return {
-            action: "TOOL_CALL",
-            reasoning: "Inspect network response",
-            toolCall: {
-              tool: "inspect_network",
-              sessionHandle: input.state.sessionHandle
-            },
-            docQuery: "proxy 500"
-          };
-        }
+        // Pre-seeded P1 gives evidence + docs on Turn 1 directly!
         const firstEvidence = input.state.collectedEvidence[0] ?? "";
         const firstDocUrl = input.availableDocs[0]?.url;
+        if (firstEvidence && firstDocUrl) {
+          return {
+            action: "CONFIRM",
+            reasoning: "Confirmed HTTP 500 with pre-seeded evidence and pinned docs",
+            cause: "Likely upstream proxy/load-balancer mismatch behind TLS termination.",
+            citedEvidence: [firstEvidence],
+            citations: [firstDocUrl],
+            confidence: 0.55
+          };
+        }
         return {
-          action: "CONFIRM",
-          reasoning: "Confirmed HTTP 500 without env clue",
-          cause: "Likely upstream proxy/load-balancer mismatch behind TLS termination.",
-          citedEvidence: [firstEvidence],
-          citations: firstDocUrl ? [firstDocUrl] : [],
-          confidence: 0.55
+          action: "TOOL_CALL",
+          reasoning: "Inspect network response",
+          toolCall: {
+            tool: "inspect_network",
+            sessionHandle: input.state.sessionHandle
+          },
+          docQuery: "proxy 500"
         };
       }
     };
@@ -249,9 +250,9 @@ describe("Daemon REST API (M3)", () => {
     };
     expect(p1Body.verdict.kind).toBe("HYPOTHESIS");
     expect(p1Body.modelInvoked).toBe(true);
-    expect(p1Body.hypothesisTurns).toHaveLength(2);
+    expect(p1Body.hypothesisTurns).toHaveLength(2); // Turn 0 preseed + Turn 1 CONFIRM
     expect(p1Body.verdict.evidence?.length).toBe(1);
     expect(p1Body.verdict.citations?.length).toBe(1);
-    expect(getCalls()).toBe(before + 2);
+    expect(getCalls()).toBe(before + 1); // Only 1 LLM call thanks to pre-seeding!
   });
 });

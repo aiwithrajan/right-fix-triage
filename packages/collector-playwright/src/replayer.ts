@@ -10,7 +10,12 @@ import {
 import { chromium, type Browser } from "playwright-core";
 import { resolveBrowserLaunchHint } from "./browser-resolver.js";
 import { parseCspConsoleMessage } from "./csp-parser.js";
-import { redactHeaders, redactUrl, truncateSnippet } from "./redact.js";
+import {
+  parseCookieAttributes,
+  redactHeaders,
+  redactUrl,
+  truncateSnippet
+} from "./redact.js";
 
 export interface PlaywrightVerifierOptions {
   executablePath?: string;
@@ -106,8 +111,12 @@ export class PlaywrightVerifier implements Verifier {
       let responseFacts: Facts["response"];
       let consoleErrors: ConsoleError[] = [];
 
-      if (plan.rule === "R6") {
-        // CSP verification requires browser console evaluation
+      if (
+        plan.rule === "R6" ||
+        plan.rule === "R7" ||
+        plan.rule === "R9"
+      ) {
+        // CSP, Mixed Content, and Chrome LNA verification require browser console evaluation
         const result = await this.replayWithBrowser(plan, timeoutMs);
         responseFacts = result.response;
         consoleErrors = result.consoleErrors;
@@ -165,6 +174,12 @@ export class PlaywrightVerifier implements Verifier {
     res.headers.forEach((value, key) => {
       rawHeaders[key.toLowerCase()] = value;
     });
+    const setCookies =
+      typeof res.headers.getSetCookie === "function"
+        ? res.headers.getSetCookie()
+        : [];
+    const cookieAttributes =
+      setCookies.length > 0 ? parseCookieAttributes(setCookies) : undefined;
     const mime = (rawHeaders["content-type"] ?? "").trim().toLowerCase();
 
     let bodySnippet: string | undefined;
@@ -181,7 +196,8 @@ export class PlaywrightVerifier implements Verifier {
       status: res.status,
       mime,
       headers: redactHeaders(rawHeaders),
-      bodySnippet
+      bodySnippet,
+      cookieAttributes
     };
   }
 

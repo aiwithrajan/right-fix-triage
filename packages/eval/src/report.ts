@@ -13,7 +13,7 @@ export function formatEvalReport(report: EvalReport): string {
     `Scenarios: ${report.totalScenarios} | k=${report.kRepeats} | pass^${report.kRepeats}: ${pct(report.passPowK)}`
   );
   lines.push(
-    `Gate Hit Rate (all): ${pct(report.gateHitRateAll)} | (actionable R1-R6): ${pct(report.gateHitRateActionable)}`
+    `Gate Hit Rate (all): ${pct(report.gateHitRateAll)} | (actionable R1-R9): ${pct(report.gateHitRateActionable)}`
   );
   lines.push(
     `Median Gate Latency: ${report.medianGateLatencyMs.toFixed(2)} ms | Quiet-Window FP Rate: ${pct(report.negativeWindowFalsePositiveRate)}`

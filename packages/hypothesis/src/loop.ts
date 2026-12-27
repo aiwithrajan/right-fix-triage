@@ -9,6 +9,10 @@ import {
   type Verdict
 } from "@right-fix-triage/core";
 import {
+  buildErrorSignature,
+  type HypothesisCache
+} from "./cache.js";
+import {
   DEFAULT_DOC_TOKEN_BUDGET,
   PinnedSnapshotRetriever,
   type DocsRetriever,
@@ -32,12 +36,23 @@ export interface HypothesisLoopOptions {
   docTokenBudget?: number;
   retriever?: DocsRetriever;
   initialClusters?: HypothesisCluster[];
+  /**
+   * Pre-run the 3 free deterministic observations (console, network, redirects)
+   * and prefetch matching pinned docs before Turn 1 so the LLM skips redundant
+   * TOOL_CALL turns (typically 2-3x fewer LLM calls and lower latency).
+   */
+  preseedEvidence?: boolean;
+  cache?: HypothesisCache;
+  docsVersion?: string;
 }
 
 export interface HypothesisLoopResult {
   verdict: Verdict;
   state: HypothesisState;
   turns: HypothesisTurnLog[];
+  cacheHit: boolean;
+  llmCalls: number;
+  elapsedMs: number;
 }
 
 const DEFAULT_CLUSTERS: HypothesisCluster[] = [
@@ -98,14 +113,38 @@ function weightsSnapshot(clusters: readonly HypothesisCluster[]): Record<string,
   return map;
 }
 
+function buildInitialDocQuery(facts: Facts): string {
+  const tokens: string[] = [];
+  if (facts.response.status >= 400) tokens.push(String(facts.response.status));
+  if (facts.redirects.length > 0) tokens.push("proxy redirect scheme");
+  if (facts.response.bodySnippet) {
+    const snip = facts.response.bodySnippet.toLowerCase();
+    if (snip.includes("cors") || snip.includes("origin")) tokens.push("cors");
+    if (snip.includes("oauth") || snip.includes("redirect_uri")) tokens.push("oauth");
+    if (snip.includes("env")) tokens.push("env");
+    if (snip.includes("proxy") || snip.includes("gateway")) tokens.push("proxy");
+  }
+  for (const err of facts.consoleErrors.slice(0, 3)) {
+    const lower = err.text.toLowerCase();
+    if (lower.includes("cors")) tokens.push("cors");
+    if (lower.includes("fetch")) tokens.push("fetch");
+    if (lower.includes("loopback") || lower.includes("localhost")) tokens.push("loopback lna");
+    if (lower.includes("csp")) tokens.push("csp");
+  }
+  return tokens.length > 0 ? Array.from(new Set(tokens)).join(" ") : "proxy 500 502 fetch";
+}
+
 export async function runHypothesisLoop(
   facts: Facts,
   router: LlmRouter,
   opts: HypothesisLoopOptions = {}
 ): Promise<HypothesisLoopResult> {
-  const maxTurns = opts.maxTurns ?? 5;
+  const startedAt = performance.now();
+  const maxTurns = opts.maxTurns ?? 3;
   const docTokenBudget = opts.docTokenBudget ?? DEFAULT_DOC_TOKEN_BUDGET;
   const retriever = opts.retriever ?? new PinnedSnapshotRetriever();
+  const preseedEvidence = opts.preseedEvidence ?? true;
+  const docsVersion = opts.docsVersion ?? "pinned-v1";
   const sessionHandle = crypto.randomUUID();
 
   const state: HypothesisState = {
@@ -123,6 +162,23 @@ export async function runHypothesisLoop(
 
   const turns: HypothesisTurnLog[] = [];
   const retrievedDocs = new Map<string, PinnedDoc>();
+  let llmCalls = 0;
+
+  if (opts.cache) {
+    const sig = buildErrorSignature(facts, docsVersion);
+    const cached = opts.cache.get(sig);
+    if (cached) {
+      state.docTokensUsed = cached.docTokensUsed;
+      return {
+        verdict: cached.verdict,
+        state,
+        turns: cached.turns,
+        cacheHit: true,
+        llmCalls: 0,
+        elapsedMs: Math.max(0, performance.now() - startedAt)
+      };
+    }
+  }
 
   if (!router.configured) {
     const verdict = VerdictSchema.parse({
@@ -133,13 +189,72 @@ export async function runHypothesisLoop(
         "OPENAI_API_KEY (and optional OPENAI_BASE_URL / OPENAI_MODEL) environment configuration",
       modelInvoked: false
     });
-    return { verdict, state, turns };
+    return {
+      verdict,
+      state,
+      turns,
+      cacheHit: false,
+      llmCalls: 0,
+      elapsedMs: Math.max(0, performance.now() - startedAt)
+    };
   }
+
+  // Speed optimization: pre-seed the 3 free deterministic observations + matching pinned docs
+  // before Turn 1 so the model can CONFIRM/ASK/REFUSE in 1 call instead of 2-3 turns.
+  if (preseedEvidence) {
+    const preseedCalls = [
+      { tool: "inspect_console", sessionHandle },
+      { tool: "inspect_network", sessionHandle },
+      { tool: "inspect_redirects", sessionHandle }
+    ] as const;
+
+    for (const call of preseedCalls) {
+      const output = executeConstrainedTool(call, sessionHandle, facts);
+      state.collectedEvidence.push(output.evidenceSummary);
+    }
+
+    const initialQuery = buildInitialDocQuery(facts);
+    const initialDocs = await retriever.lookup(initialQuery, docTokenBudget);
+    for (const doc of initialDocs.docs) {
+      retrievedDocs.set(doc.url, doc);
+    }
+    state.docTokensUsed += initialDocs.tokensUsed;
+
+    turns.push({
+      turn: 0,
+      action: "TOOL_CALL",
+      weights: weightsSnapshot(state.hypotheses),
+      toolUsed: "preseed(console,network,redirects)",
+      evidenceAdded: `${preseedCalls.length} free observations pre-loaded`,
+      docTokensUsed: initialDocs.tokensUsed,
+      reasoning: `Pre-seeded deterministic observations + pinned docs for query '${initialQuery}' before Turn 1.`
+    });
+  }
+
+  const finish = (verdict: Verdict): HypothesisLoopResult => {
+    if (opts.cache && verdict.kind !== "SETTLED") {
+      const sig = buildErrorSignature(facts, docsVersion);
+      opts.cache.set(sig, {
+        verdict,
+        turns,
+        docTokensUsed: state.docTokensUsed
+      });
+    }
+    return {
+      verdict,
+      state,
+      turns,
+      cacheHit: false,
+      llmCalls,
+      elapsedMs: Math.max(0, performance.now() - startedAt)
+    };
+  };
 
   for (let t = 1; t <= maxTurns; t += 1) {
     state.turn = t;
     let decision;
     try {
+      llmCalls += 1;
       decision = await router.nextTurn({
         facts,
         state,
@@ -154,7 +269,7 @@ export async function runHypothesisLoop(
         missingObservation: "Valid structured response from LLM router",
         modelInvoked: true
       });
-      return { verdict, state, turns };
+      return finish(verdict);
     }
 
     state.hypotheses = applyWeights(state.hypotheses, decision.weights);
@@ -174,7 +289,7 @@ export async function runHypothesisLoop(
           missingObservation: "Concrete tool call targeting one of the 4 allowed instruments",
           modelInvoked: true
         });
-        return { verdict, state, turns };
+        return finish(verdict);
       }
 
       let toolOutput;
@@ -193,7 +308,7 @@ export async function runHypothesisLoop(
           missingObservation: "Valid call to one of the 4 allowed tools with matching sessionHandle",
           modelInvoked: true
         });
-        return { verdict, state, turns };
+        return finish(verdict);
       }
 
       state.collectedEvidence.push(toolOutput.evidenceSummary);
@@ -250,7 +365,7 @@ export async function runHypothesisLoop(
             "At least one exact evidence string collected via the 4 allowed diagnostic tools",
           modelInvoked: true
         });
-        return { verdict, state, turns };
+        return finish(verdict);
       }
 
       // Structural gate 2: Cited pinned documentation required
@@ -262,7 +377,7 @@ export async function runHypothesisLoop(
           missingObservation: "At least one non-superseded authoritative documentation citation",
           modelInvoked: true
         });
-        return { verdict, state, turns };
+        return finish(verdict);
       }
 
       // Structural gate 3: Hard CORS safety block cannot be bypassed by LLM output
@@ -276,7 +391,7 @@ export async function runHypothesisLoop(
           safetyViolations: safety.violations,
           modelInvoked: true
         });
-        return { verdict, state, turns };
+        return finish(verdict);
       }
 
       const verdict = VerdictSchema.parse({
@@ -287,7 +402,7 @@ export async function runHypothesisLoop(
         citations: validCitations,
         modelInvoked: true
       });
-      return { verdict, state, turns };
+      return finish(verdict);
     }
 
     // ASK or REFUSE -> honest ABSTAIN
@@ -306,7 +421,7 @@ export async function runHypothesisLoop(
         "Additional runtime observation requested by hypothesis loop",
       modelInvoked: true
     });
-    return { verdict, state, turns };
+    return finish(verdict);
   }
 
   const verdict = VerdictSchema.parse({
@@ -315,5 +430,5 @@ export async function runHypothesisLoop(
     missingObservation: "Discriminating runtime evidence within turn budget",
     modelInvoked: true
   });
-  return { verdict, state, turns };
+  return finish(verdict);
 }

@@ -9,7 +9,7 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 - **Abstention as a first-class output:** When a required observation is missing (e.g. OAuth registered URI list, unmapped stack trace), the tool emits `ABSTAIN` naming the unavailable signal instead of guessing.
 - **Hard safety blocks in code:** `Access-Control-Allow-Origin: *` with `Access-Control-Allow-Credentials: true`, unchecked `Origin` reflection, `null` origin allowlisting, and unsafe CSP weakening (`unsafe-inline` / `unsafe-eval`) are rejected structurally.
 
-## Supported Gate Rules (`R1`–`R6`)
+## Supported Gate Rules (`R1`–`R9`)
 
 | Rule | Class | Refuses / Abstains When |
 |---|---|---|
@@ -19,6 +19,9 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 | `R4` | 404 served SPA shell | Path is runtime-generated and non-enumerable |
 | `R5` | Missing env var after deploy | Stack trace is not source-mapped or key name is missing |
 | `R6` | CSP directive block | Fix would require weakening policy (e.g. `unsafe-inline`) |
+| `R7` | Mixed content block | Blocked `http://` URL targets `localhost` / loopback |
+| `R8` | Cookie `SameSite=None` without `Secure` | Page is served over plain `http://` (attributes only; cookie values redacted) |
+| `R9` | Chrome Local Network Access block | Initiating page is non-HTTPS |
 
 ## Build Plan (Iterative & Eval-Gated)
 
@@ -42,6 +45,7 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 
 ## Docs
 
+- [Project Log & Benchmark Report](docs/PROJECT-LOG.md)
 - [PRD](docs/PRD-Right-Fix-Triage.md)
 - [Tech Stack](docs/Tech-Stack-Right-Fix-Triage.md)
 - [Software Design Document (SDD)](docs/SOFTWARE-DESIGN.md)
@@ -49,13 +53,13 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 
 ## Status
 
-**v1 complete (M0–M5)**:
-- `@right-fix-triage/core` — Zod schemas + JSON Schema export, CORS/CSP structural safety guards, `R1`–`R6` pure rule engine (`R3` before `R1`), quiet-window guard, stratified metrics helpers (28/28 tests).
-- `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/header/URL redaction, legacy & modern Chromium CSP parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking, replay verifier (`PlaywrightVerifier`) with live-response safety checks & `SETTLED` → `ABSTAIN` demotion, `runTriageOnce`, 10-site smoke check (0 false positives, 0 LLM calls), and M2 demo (20/20 tests).
-- `@right-fix-triage/hypothesis` — Optional P1 loop with weighted `h_t` hypothesis state, strict 4-tool allowlist (`inspect_console`, `inspect_network`, `inspect_redirects`, `assert_header`), explicit opaque `sessionHandle`, version-pinned docs snapshot (no blog posts, superseded filtered out, `<= 1,050` tokens/lookup), OpenAI-compatible router adapter, and hard evidence-closure / citation / safety gates on `CONFIRM` (8/8 tests).
-- `@right-fix-triage/daemon` — `127.0.0.1` HTTP REST server + atomic JSON run store (`JsonRunStore`), optional P1 routing **only** on `NO_MATCH`, static UI hosting (3/3 integration tests).
-- `@right-fix-triage/ui` — React + Vite single-page verdict workspace (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`, `Missing observation`, `Deterministic — 0 LLM calls`, receipt, **Re-verify Now**, override, fixture JSON export, P1 turn trace, live session metrics).
-- `@right-fix-triage/eval` — 48 stratified fixtures (`R1`–`R6`, 10 `NEGATIVE` quiet windows, 6 `UNKNOWN`) with validity metadata, per-class report, risk-coverage curve, `pass^5: 100.0%`, `0.0%` quiet-window FP rate, `50.0%` actionable gate hit rate (`33.3%` overall), falsification check `PASS` (2/2 tests). *(Synthetic baseline — track live `gateHitRate` and `overrideRate` per session in production.)*
+**v1.1 complete (`M0–M5` + `R7`–`R9` + P1 speed optimizations)**:
+- `@right-fix-triage/core` — Zod schemas, CORS/CSP hard guards, **`R1`–`R9`** pure rule engine (`R3` before `R1`), quiet-window guard, stratified metrics (28/28 tests).
+- `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/cookie-value redaction, attribute-only cookie parsing, legacy & modern Chromium CSP parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking, replay verifier (`R1`–`R9`, browser console replay for `R6`/`R7`/`R9`, live safety checks & demotion), `runTriageOnce`, 10-site smoke check, M2 demo (21/21 tests).
+- `@right-fix-triage/hypothesis` — Optional P1 loop with weighted `h_t` state, strict 4-tool surface, opaque `sessionHandle`, version-pinned docs (`<= 1,050` tokens), **pre-seeded Turn 0 evidence (`2.0×` fewer LLM calls)**, **`maxTokens: 300`**, **`maxTurns: 3`**, **`HypothesisCache` (`0.09 ms` repeat hit, never caches `SETTLED`)**, OpenAI-compatible router, 3 hard gates on `CONFIRM` (9/9 tests).
+- `@right-fix-triage/daemon` — `127.0.0.1` HTTP REST server + atomic JSON run store (`JsonRunStore`), optional P1 routing **only** on `NO_MATCH` with signature cache, static UI hosting (3/3 tests).
+- `@right-fix-triage/ui` — React + Vite single-page verdict workspace (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`, receipt, **Re-verify Now**, override, fixture JSON export, P1 turn trace, live session metrics).
+- `@right-fix-triage/eval` — **57 stratified fixtures** (`R1`–`R9`, 10 `NEGATIVE` quiet windows, 6 `UNKNOWN`), `pass^5: 100.0%`, median gate latency `0.17 ms`, `0.0%` quiet-window FP rate, `46.3%` actionable gate hit rate, falsification check `PASS` (2/2 tests). *(See [docs/PROJECT-LOG.md](docs/PROJECT-LOG.md) for full timeline and live Ollama benchmark.)*
 
 Next (Phase 2): **Chrome MV3 extension** (`chrome.debugger` / CDP) reusing `@right-fix-triage/core` unchanged.
 
@@ -67,6 +71,7 @@ npm run build
 npm run typecheck
 npm test
 npm run eval -w @right-fix-triage/eval
+npm run bench -w @right-fix-triage/hypothesis
 npm start                                               # Serves UI + API at http://127.0.0.1:4321
 npm run demo -w @right-fix-triage/collector-playwright
 npm run smoke -w @right-fix-triage/collector-playwright
