@@ -18,7 +18,8 @@
 | 8 | `2026-12-28 02:58` | `9806171` | **M4** | Built `@right-fix-triage/eval` (48 stratified fixtures, validity metadata, `NEGATIVE` quiet-window slice, `pass^5`, risk–coverage curve, falsification check — **52/52 tests**) |
 | 9 | `2026-12-28 03:01` | `c16a943` | **M5** | Built `@right-fix-triage/hypothesis` (weighted `h_t` state, strict 4-tool surface, opaque `sessionHandle`, version-pinned docs `<=1,050` tokens, OpenAI-compatible router, 3 hard gates on `CONFIRM`), wired optionally into daemon & UI (**61/61 tests**) |
 | 10 | `2026-12-28 03:11` | `b67bc1b` | **M5.1 Speed + Rules** | Expanded deterministic gate to **`R1`–`R9`**, added P1 evidence pre-seeding, `max_tokens: 300`, `maxTurns: 3`, `timeoutMs: 8000`, `HypothesisCache`, 57 eval scenarios, and live Ollama benchmark (**63/63 tests**) |
-| 11 | `2026-12-28 03:25` | *(this commit)* | **M6 Spec Conformance** | Made repo **Open Agentic Web MVP Profile 0.3 compliant** (Stage 1 Pass/Fail): `LICENSE` (MIT), `/agent-manifest.json`, `/right_fix_triage.network.json` (4-agent Neuro SAN graph), `/links.json`, `/runtime/runtime.js`, `/site-actions.js`, CORS-safe public GET serving, **Agentic Web Chat** + **BYOK Settings** tabs, consent-gated peer loader, and live browser verification (**65/65 tests**) |
+| 11 | `2026-12-28 03:25` | `86f2eab` | **M6 Spec Conformance** | Made repo **Open Agentic Web MVP Profile 0.3 compliant** (Stage 1 Pass/Fail): `LICENSE` (MIT), `/agent-manifest.json`, `/right_fix_triage.network.json` (4-agent Neuro SAN graph), `/links.json`, `/runtime/runtime.js`, `/site-actions.js`, CORS-safe public GET serving, **Agentic Web Chat** + **BYOK Settings** tabs, consent-gated peer loader, and live browser verification (**65/65 tests**) |
+| 12 | `2026-12-28 03:30` | *(this commit)* | **Phase 2 / M7 (MV3 Extension)** | Synced SDLC roadmap (`M0–M8`) across `PRD`, `SOFTWARE-DESIGN.md`, and `README.md`; built unpacked **Chrome MV3 extension** (`@right-fix-triage/collector-extension`) using `chrome.debugger` CDP and reusing `@right-fix-triage/core` directly (`background.js` 24.11 kB gz, `popup.js` 1.64 kB gz, **69/69 tests**) |
 
 ---
 
@@ -114,10 +115,21 @@
 
 ---
 
+### 12. Phase 2 / M7 — Chrome MV3 Extension (`@right-fix-triage/collector-extension`)
+- Updated SDLC milestone tables across `docs/PRD-Right-Fix-Triage.md`, `docs/SOFTWARE-DESIGN.md`, and `README.md` to explicitly include `M6` (Open Agentic Web MVP Spec Conformance), `Phase 2 / M7` (Chrome MV3 extension), and `M8` (public HTTPS deploy + YouTube demo submission).
+- **Built (`packages/collector-extension`):**
+  - `public/manifest.json` (MV3, least-privilege permissions: `debugger`, `activeTab`, `storage`) + crisp generated `16`/`48`/`128` PNG icons
+  - `src/cdp-adapter.ts` (pure, Node-testable CDP event buffer → redacted Zod-validated `Facts`: strips secret headers, query tokens, and cookie values while preserving cookie attributes for `R8`, redirect-hop `acaoPresent` for `R1`, and modern/legacy CSP violations for `R6`)
+  - `src/background.ts` (service worker attaching `chrome.debugger` 1.3 only to the active tab, always detaching in `finally`, running `evaluateGate()` + `finalizeVerdict()` from `@right-fix-triage/core` directly, supporting `REVERIFY_ACTIVE_TAB` with live `validateCorsHeaders` safety check)
+  - `public/popup.html` + `public/popup.css` + `src/popup.ts` (compact 390px popup with optional CORS/OAuth probe fields, verdict badge, `0 LLM calls` latency pill, `Missing observation`, safety violations, receipt, **Re-verify Tab**, **Copy Eval Fixture**, and redacted `Facts` JSON)
+  - `test/cdp-adapter.test.ts` (4 tests covering `R1` redirect stripping, `R6` CSP, `R8` cookie redaction + attribute matching, `R9` LNA, and healthy quiet window)
+- **Verified:** Built cleanly with Vite (`popup.js` `1.64 kB` gz, `background.js` `24.11 kB` gz) across all **7 workspaces**; **69/69 tests passed**.
+- **Load unpacked locally:** open `chrome://extensions` → Developer mode → **Load unpacked** → select `packages/collector-extension/dist`.
+
 ## Caveats & Known Limits
 - M4 metrics use curated synthetic fixtures validating the gate, safety, and receipt contract; real-world `gateHitRate` and `humanOverrideRate` must be tracked in live sessions via the UI.
-- Phase 2 (Chrome MV3 extension using `chrome.debugger`) is not yet built — required for observing authenticated user tabs and `localhost` sessions when deployed remotely.
-- Hackathon submission checklist still remaining before **Jan 11, 2027 (9:30 PM IST)**: public HTTPS deployment (Docker container on Railway/Render/Fly.io), screenshots, English description, and YouTube demo video (< 2 min, real voice).
+- Real Chrome `chrome://extensions` interactive smoke click against a live authenticated tab is a manual step when loading unpacked locally.
+- Hackathon submission checklist (`M8`) remaining before **Jan 11, 2027 (9:30 PM IST)**: public HTTPS deployment (Docker container on Railway/Render/Fly.io or static host), screenshots, English description, and YouTube demo video (< 2 min, real voice).
 
 ### 11. M6 — Open Agentic Web MVP Spec Conformance (Stage 1 Pass/Fail)
 - **Trigger:** Reviewed the official Cognizant Open Agentic Web Challenge Devpost rules (`cognizant-agenticweb.devpost.com`) and upstream spec (`worldwide_agentic_web_mvp_spec.md` + `examples/harbor_tours_agentified`).

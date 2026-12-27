@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Right Fix Triage</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Right Fix Triage</h1>
+      <span class="pill">MV3 · CDP</span>
+    </header>
+
+    <section class="card">
+      <div id="active-tab" class="tab-url">Active tab: loading...</div>
+      <details class="advanced">
+        <summary>Optional probe context (CORS / OAuth)</summary>
+        <label>
+          Cross-Origin Header (Origin)
+          <input id="origin-input" type="text" placeholder="https://app.example.com" />
+        </label>
+        <label>
+          Allowlisted Origins (comma-separated)
+          <input id="allowlist-input" type="text" placeholder="https://app.example.com" />
+        </label>
+        <label>
+          OAuth Registered Redirect URIs
+          <input id="oauth-input" type="text" placeholder="https://app.example.com/callback" />
+        </label>
+      </details>
+      <div class="actions">
+        <button id="inspect-btn" class="primary" type="button">Inspect Active Tab</button>
+        <button id="reverify-btn" type="button" disabled>Re-verify Tab</button>
+      </div>
+      <p class="hint">Attaches <code>chrome.debugger</code> only to the active tab, captures signals, and detaches immediately.</p>
+    </section>
+
+    <section id="error-box" class="error-box hidden"></section>
+
+    <section id="verdict-card" class="card hidden">
+      <div class="verdict-head">
+        <span id="verdict-badge" class="badge"></span>
+        <span id="llm-pill" class="pill zero-llm">0 LLM calls</span>
+      </div>
+      <p id="verdict-text" class="verdict-text"></p>
+      <div id="missing-box" class="missing-box hidden"></div>
+      <div id="safety-box" class="safety-box hidden"></div>
+      <div id="receipt-box" class="mono-block hidden"></div>
+      <div class="actions">
+        <button id="copy-fixture-btn" type="button">Copy Eval Fixture</button>
+      </div>
+      <details class="facts-details">
+        <summary>Observed Facts (redacted JSON)</summary>
+        <pre id="facts-json" class="mono-block"></pre>
+      </details>
+    </section>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

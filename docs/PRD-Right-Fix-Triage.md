@@ -150,12 +150,15 @@ Each rule is `observation → fact → fix → verification → refusal conditio
 
 | Milestone | Deliverable | Done when |
 |---|---|---|
-| M0 | Rule catalogue + observation schema | Six rules specified with fact, fix, verification, refusal condition |
+| M0 | Rule catalogue + observation schema | Pure TS rules (`R1`–`R9` after M5.1) specified with fact, fix, verification, refusal condition; Vitest snapshots green |
 | M1 | Facts collector + gate evaluator | Runs on 10 live sites; no model call when a rule fires |
-| M2 | Verification receipt | Replay + assertion + pass/fail shown to the user |
-| M3 | Verdict UI (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`) | Abstention names the missing observation |
-| M4 | Evaluation harness | Per-class accuracy, abstention, evidence closure, negative-window slice |
-| M5 | Hypothesis loop (P1) | Model-assisted verdicts carry named evidence or abstain |
+| M2 | Verification receipt | Replay + assertion + pass/fail shown; failed replay demotes `SETTLED` → `ABSTAIN` |
+| M3 | Verdict UI (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`) | Abstention names the missing observation; local daemon + React UI live-verified |
+| M4 | Evaluation harness | Per-class accuracy, abstention, evidence closure, negative-window slice, `pass^k`, falsification check |
+| M5 | Hypothesis loop (P1) + speed tuning | Model-assisted verdicts cite collected evidence + pinned docs or abstain; pre-seed + `maxTokens` + cache |
+| M6 | Open Agentic Web MVP Spec Conformance | MIT `LICENSE`, `/agent-manifest.json`, `.network.json`, `links.json`, browser `runtime.js`, local site actions, BYOK panel, consent-gated peer loader |
+| Phase 2 (M7) | Chrome MV3 Extension (`chrome.debugger` / CDP) | Unpacked extension loads in Chrome, reuses `@right-fix-triage/core` directly, inspects active tab & re-verifies |
+| M8 (Hackathon Submission) | Public HTTPS deploy + media | Live URL (Docker / static), screenshots, English description, <2 min YouTube demo video |
 
 ---
 

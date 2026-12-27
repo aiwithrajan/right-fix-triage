@@ -572,8 +572,18 @@ Logged in harness output: if `gateHitRate` is low and per-class accuracy approac
 
 ### 10.1 Two-Phase Rollout
 
-- **Phase 1 (M0–M4):** local CLI + `127.0.0.1` Node 22+ daemon + Playwright Chromium + SQLite file (`./data/runs.sqlite`) + React/Vite UI. Zero cloud infra, zero store review.
-- **Phase 2 (post-M4):** Chrome MV3 extension (`chrome.debugger` / CDP) wrapping the identical `packages/core` gate and `Verdict` schema, speaking to the user's real authenticated browser tab.
+### 10.1 Two-Phase Rollout & SDLC Milestones
+
+- **Phase 1 (`M0–M6`):**
+  - `M0`: `@right-fix-triage/core` (`Facts`/`Verdict`/`Receipt` schemas, hard CORS/CSP blocks, `R1`–`R9` pure functions, metrics, Vitest snapshots).
+  - `M1`: `@right-fix-triage/collector-playwright` (CDP facts collector, redaction, CSP parser, 10-site smoke check).
+  - `M2`: Replay verifier (`PlaywrightVerifier`), live-response safety check, `SETTLED → ABSTAIN` demotion.
+  - `M3`: `@right-fix-triage/daemon` (`127.0.0.1` HTTP API + `JsonRunStore`) & `@right-fix-triage/ui` (React + Vite verdict workspace).
+  - `M4`: `@right-fix-triage/eval` (57 stratified fixtures, negative-window slice, validity metadata, `pass^5`, falsification check).
+  - `M5`: `@right-fix-triage/hypothesis` (optional P1 loop: pre-seeded evidence, `maxTokens: 300`, `maxTurns: 3`, `HypothesisCache`, strict 4-tool surface, hard closure gates).
+  - `M6`: Open Agentic Web MVP Spec Conformance (`LICENSE`, `/agent-manifest.json`, `/right_fix_triage.network.json`, `/links.json`, `/runtime/runtime.js`, `/site-actions.js`, BYOK panel, consent-gated peer loader).
+- **Phase 2 (`M7`):** `@right-fix-triage/collector-extension` — Chrome MV3 extension (`chrome.debugger` / CDP) reusing `@right-fix-triage/core` directly on the user's real authenticated browser tab (`packages/collector-extension/dist/` loaded unpacked).
+- **Hackathon Delivery (`M8`):** Public HTTPS deployment (Docker / static host), screenshots, English description, and <2 min YouTube demo video.
 
 ### 10.2 Observability & Error Handling
 
