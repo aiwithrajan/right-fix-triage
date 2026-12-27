@@ -15,7 +15,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "smoke": "node dist/smoke.js"
+    "smoke": "node dist/smoke.js",
+    "demo": "node dist/demo.js"
   },
   "dependencies": {
     "@right-fix-triage/core": "0.1.0",

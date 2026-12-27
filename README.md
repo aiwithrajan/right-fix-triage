@@ -49,11 +49,11 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 
 ## Status
 
-**M0 & M1 complete**:
-- `@right-fix-triage/core` — Zod schemas + JSON Schema export, CORS/CSP structural safety guards, `R1`–`R6` pure rule engine (`R3` evaluated before `R1` so preflight failures aren't shadowed), quiet-window guard, stratified metrics helpers (28 passing Vitest unit & snapshot tests).
-- `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/header/URL redaction, legacy & modern Chromium CSP console parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking (15 passing unit & Chromium integration tests; smoke run verified **10/10 live sites with 0 false positives and 0 LLM calls**, gate latency 0.51–4.93 ms).
+**M0–M2 complete (defensible Playwright demo checkpoint reached)**:
+- `@right-fix-triage/core` — Zod schemas + JSON Schema export, CORS/CSP structural safety guards, `R1`–`R6` pure rule engine (`R3` before `R1`), quiet-window guard, stratified metrics helpers (28/28 tests).
+- `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/header/URL redaction, legacy & modern Chromium CSP parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking, replay verifier (`PlaywrightVerifier`) with live-response safety checks & `SETTLED` → `ABSTAIN` demotion, `runTriageOnce`, 10-site smoke check (0 false positives, 0 LLM calls, 0.51–4.93 ms gate latency), and interactive M2 demo (20/20 tests).
 
-Next: **M2** — Replay verifier + verification receipt (`SETTLED` → `ABSTAIN` demotion on failed live replay).
+Next: **M3** — Local daemon + single-page React/Vite verdict UI (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`, receipt, **Re-verify Now**, override, session gate hit rate).
 
 ## Quick Start
 
@@ -62,5 +62,6 @@ npm install
 npm run typecheck
 npm run build
 npm test
+npm run demo -w @right-fix-triage/collector-playwright
 npm run smoke -w @right-fix-triage/collector-playwright
 ```
