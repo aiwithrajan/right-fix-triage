@@ -9,6 +9,7 @@ import type {
   Verdict
 } from "@right-fix-triage/core";
 import { FACTS_SCHEMA_VERSION } from "@right-fix-triage/core";
+import type { HypothesisTurnLog } from "@right-fix-triage/hypothesis";
 
 export interface StoredOverride {
   id: string;
@@ -30,6 +31,7 @@ export interface StoredRun {
   evidence: string[];
   citations: string[];
   safetyEvents: SafetyViolation[];
+  hypothesisTurns?: HypothesisTurnLog[];
   modelInvoked: boolean;
   gateLatencyMs: number;
   createdAt: string;

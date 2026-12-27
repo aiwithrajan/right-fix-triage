@@ -7,6 +7,12 @@ import {
   runTriageOnce
 } from "@right-fix-triage/collector-playwright";
 import { evaluateGate, finalizeVerdict } from "@right-fix-triage/core";
+import {
+  OpenAICompatibleRouter,
+  runHypothesisLoop,
+  type HypothesisTurnLog,
+  type LlmRouter
+} from "@right-fix-triage/hypothesis";
 import { z } from "zod";
 import { JsonRunStore, type RunStore } from "./store.js";
 
@@ -42,7 +48,8 @@ const TriageRequestSchema = z.object({
       requestHeaders: z.array(z.string().min(1)).optional()
     })
     .optional(),
-  timeoutMs: z.number().int().min(1000).max(30000).optional()
+  timeoutMs: z.number().int().min(1000).max(30000).optional(),
+  enableP1: z.boolean().optional()
 });
 
 const OverrideRequestSchema = z.object({
@@ -72,6 +79,7 @@ export interface DaemonOptions {
   staticDir?: string;
   collector?: PlaywrightFactsCollector;
   verifier?: PlaywrightVerifier;
+  router?: LlmRouter;
 }
 
 function applySafeCors(
@@ -163,6 +171,7 @@ export async function createDaemon(
     opts.collector ?? new PlaywrightFactsCollector({ defaultTimeoutMs: 12000 });
   const verifier =
     opts.verifier ?? new PlaywrightVerifier({ defaultTimeoutMs: 12000 });
+  const router = opts.router ?? new OpenAICompatibleRouter();
   const ownsPlaywright = !opts.collector && !opts.verifier;
 
   const server = http.createServer(async (req, res) => {
@@ -182,7 +191,8 @@ export async function createDaemon(
         sendJson(res, 200, {
           status: "ok",
           collector: collector.mode,
-          schemaVersion: "0.1.0"
+          schemaVersion: "0.1.0",
+          p1Configured: router.configured
         });
         return;
       }
@@ -211,35 +221,52 @@ export async function createDaemon(
           { collector, verifier }
         );
 
+        let finalVerdict = result.verdict;
+        let evidence =
+          result.evaluation.outcome === "MATCHED" ||
+          result.evaluation.outcome === "ABSTAIN"
+            ? result.evaluation.evidence
+            : [];
+        let citations =
+          result.evaluation.outcome === "MATCHED" ||
+          result.evaluation.outcome === "ABSTAIN"
+            ? result.evaluation.citations
+            : [];
+        let hypothesisTurns: HypothesisTurnLog[] | undefined;
+
+        // Only enter P1 when Stage 0 found NO_MATCH and user opted in
+        if (body.enableP1 === true && result.evaluation.outcome === "NO_MATCH") {
+          const p1 = await runHypothesisLoop(result.facts, router);
+          finalVerdict = p1.verdict;
+          hypothesisTurns = p1.turns;
+          if (p1.verdict.kind === "HYPOTHESIS") {
+            evidence = p1.verdict.evidence;
+            citations = p1.verdict.citations;
+          }
+        }
+
         const safetyEvents =
-          result.verdict.kind === "ABSTAIN" && result.verdict.safetyViolations
-            ? result.verdict.safetyViolations
+          finalVerdict.kind === "ABSTAIN" && finalVerdict.safetyViolations
+            ? finalVerdict.safetyViolations
             : [];
 
         const stored = store.saveRun({
           sessionId: session.id,
           targetUrl: body.url,
           facts: result.facts,
-          verdict: result.verdict,
+          verdict: finalVerdict,
           receipt: result.receipt,
           matchedRule:
             result.evaluation.outcome === "MATCHED"
               ? result.evaluation.rule
-              : result.verdict.kind === "ABSTAIN"
-                ? result.verdict.candidateRule
+              : finalVerdict.kind === "ABSTAIN"
+                ? finalVerdict.candidateRule
                 : undefined,
-          evidence:
-            result.evaluation.outcome === "MATCHED" ||
-            result.evaluation.outcome === "ABSTAIN"
-              ? result.evaluation.evidence
-              : [],
-          citations:
-            result.evaluation.outcome === "MATCHED" ||
-            result.evaluation.outcome === "ABSTAIN"
-              ? result.evaluation.citations
-              : [],
+          evidence,
+          citations,
           safetyEvents,
-          modelInvoked: result.verdict.modelInvoked,
+          hypothesisTurns,
+          modelInvoked: finalVerdict.modelInvoked,
           gateLatencyMs: Number(result.evaluation.gateLatencyMs.toFixed(2))
         });
 

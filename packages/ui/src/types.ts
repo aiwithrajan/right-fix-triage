@@ -89,6 +89,16 @@ export interface Facts {
   allowlistOrigins?: string[];
 }
 
+export interface HypothesisTurnLog {
+  turn: number;
+  action: "TOOL_CALL" | "ASK" | "REFUSE" | "CONFIRM";
+  weights: Record<string, number>;
+  toolUsed?: string;
+  evidenceAdded?: string;
+  docTokensUsed: number;
+  reasoning: string;
+}
+
 export interface RunRecord {
   id: string;
   sessionId: string;
@@ -101,6 +111,7 @@ export interface RunRecord {
   evidence: string[];
   citations: string[];
   safetyEvents: SafetyViolation[];
+  hypothesisTurns?: HypothesisTurnLog[];
   modelInvoked: boolean;
   gateLatencyMs: number;
   createdAt: string;

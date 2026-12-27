@@ -56,6 +56,7 @@ function downloadEvalFixture(run: RunRecord): void {
 export function App() {
   const [sessionId] = useState(getOrCreateSessionId);
   const [daemonOk, setDaemonOk] = useState<boolean | null>(null);
+  const [p1Configured, setP1Configured] = useState(false);
   const [url, setUrl] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [origin, setOrigin] = useState("");
@@ -63,6 +64,7 @@ export function App() {
   const [registeredUris, setRegisteredUris] = useState("");
   const [preflightMethod, setPreflightMethod] = useState("");
   const [preflightHeaders, setPreflightHeaders] = useState("");
+  const [enableP1, setEnableP1] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [reverifying, setReverifying] = useState(false);
@@ -99,6 +101,10 @@ export function App() {
       try {
         const res = await fetch("/api/health");
         setDaemonOk(res.ok);
+        if (res.ok) {
+          const info = (await res.json()) as { p1Configured?: boolean };
+          setP1Configured(Boolean(info.p1Configured));
+        }
       } catch {
         setDaemonOk(false);
       }
@@ -131,6 +137,7 @@ export function App() {
           requestHeaders: splitCommaList(preflightHeaders) ?? []
         };
       }
+      if (enableP1) body["enableP1"] = true;
 
       const res = await fetch("/api/triage", {
         method: "POST",
@@ -298,6 +305,22 @@ export function App() {
                   onChange={(e) => setPreflightHeaders(e.target.value)}
                 />
               </label>
+              <label className="field" style={{ justifyContent: "center" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <input
+                    type="checkbox"
+                    checked={enableP1}
+                    disabled={!p1Configured}
+                    onChange={(e) => setEnableP1(e.target.checked)}
+                  />
+                  Enable P1 Hypothesis Loop (only on NO_MATCH)
+                </span>
+                {!p1Configured && (
+                  <span style={{ fontWeight: 400 }}>
+                    Set OPENAI_API_KEY on daemon to enable
+                  </span>
+                )}
+              </label>
             </div>
           )}
           <p className="hint">
@@ -344,9 +367,18 @@ export function App() {
             )}
 
             {currentRun.verdict.kind === "HYPOTHESIS" && (
-              <p className="verdict-main">
-                <strong>Hypothesis:</strong> {currentRun.verdict.cause}
-              </p>
+              <>
+                <p className="verdict-main">
+                  <strong>Hypothesis:</strong> {currentRun.verdict.cause}
+                </p>
+                <div className="missing-box">
+                  <strong>Collected evidence:</strong>{" "}
+                  {currentRun.verdict.evidence.join(" · ")}
+                </div>
+                <p className="hint" style={{ marginTop: 8 }}>
+                  Ranking score: {Math.round(currentRun.verdict.confidence * 100)}% (uncalibrated — treat as ranking only, not verified probability).
+                </p>
+              </>
             )}
 
             {currentRun.verdict.kind === "ABSTAIN" && (
@@ -519,6 +551,19 @@ export function App() {
               </form>
             )}
           </section>
+
+          {currentRun.hypothesisTurns && currentRun.hypothesisTurns.length > 0 && (
+            <section className="card">
+              <details>
+                <summary>
+                  P1 Hypothesis Loop Trace ({currentRun.hypothesisTurns.length} turn(s))
+                </summary>
+                <div className="mono-block">
+                  {JSON.stringify(currentRun.hypothesisTurns, null, 2)}
+                </div>
+              </details>
+            </section>
+          )}
 
           <section className="card">
             <details>

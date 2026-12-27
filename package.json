@@ -10,7 +10,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build -w @right-fix-triage/core && npm run build -w @right-fix-triage/collector-playwright && npm run build -w @right-fix-triage/hypothesis && npm run build -w @right-fix-triage/eval && npm run build -w @right-fix-triage/daemon && npm run build -w @right-fix-triage/ui",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:update": "npm run test:update --workspaces --if-present",

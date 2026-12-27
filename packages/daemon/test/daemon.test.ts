@@ -3,6 +3,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
+import type { LlmRouter } from "@right-fix-triage/hypothesis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDaemon, type DaemonHandle } from "../src/server.js";
 
@@ -35,6 +36,11 @@ describe("Daemon REST API (M3)", () => {
         res.end("<!doctype html><html><body>OK</body></html>");
         return;
       }
+      if (url.pathname === "/mystery-500") {
+        res.writeHead(500, { "content-type": "text/plain" });
+        res.end("upstream connection reset");
+        return;
+      }
       res.writeHead(404);
       res.end("missing");
     });
@@ -43,11 +49,44 @@ describe("Daemon REST API (M3)", () => {
     );
     targetBaseUrl = `http://127.0.0.1:${(targetServer.address() as AddressInfo).port}`;
 
+    let routerCalls = 0;
+    const mockRouter: LlmRouter = {
+      configured: true,
+      async nextTurn(input) {
+        routerCalls += 1;
+        if (input.state.turn === 1) {
+          return {
+            action: "TOOL_CALL",
+            reasoning: "Inspect network response",
+            toolCall: {
+              tool: "inspect_network",
+              sessionHandle: input.state.sessionHandle
+            },
+            docQuery: "proxy 500"
+          };
+        }
+        const firstEvidence = input.state.collectedEvidence[0] ?? "";
+        const firstDocUrl = input.availableDocs[0]?.url;
+        return {
+          action: "CONFIRM",
+          reasoning: "Confirmed HTTP 500 without env clue",
+          cause: "Likely upstream proxy/load-balancer mismatch behind TLS termination.",
+          citedEvidence: [firstEvidence],
+          citations: firstDocUrl ? [firstDocUrl] : [],
+          confidence: 0.55
+        };
+      }
+    };
+
     daemon = await createDaemon({
       host: "127.0.0.1",
       port: 0,
-      storePath: path.join(tmpDir, "runs.json")
+      storePath: path.join(tmpDir, "runs.json"),
+      router: mockRouter
     });
+    // Expose call counter via closure on global test scope
+    (daemon as DaemonHandle & { getRouterCalls: () => number }).getRouterCalls =
+      () => routerCalls;
   });
 
   afterAll(async () => {
@@ -165,5 +204,54 @@ describe("Daemon REST API (M3)", () => {
 
     // 6. Store file exists on disk as valid JSON
     expect(fs.existsSync(path.join(tmpDir, "runs.json"))).toBe(true);
+  });
+
+  it("invokes P1 loop ONLY on NO_MATCH when enableP1 is true, never on quiet window", async () => {
+    const getCalls = (
+      daemon as DaemonHandle & { getRouterCalls: () => number }
+    ).getRouterCalls;
+    const before = getCalls();
+
+    // Quiet window with enableP1=true -> router MUST NOT be called
+    const healthyRes = await fetch(`${daemon.url}/api/triage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        sessionId: "p1-session",
+        url: `${targetBaseUrl}/healthy`,
+        enableP1: true
+      })
+    });
+    expect(healthyRes.status).toBe(200);
+    const healthyBody = (await healthyRes.json()) as {
+      verdict: { kind: string };
+      modelInvoked: boolean;
+    };
+    expect(healthyBody.verdict.kind).toBe("ABSTAIN");
+    expect(healthyBody.modelInvoked).toBe(false);
+    expect(getCalls()).toBe(before);
+
+    // Ambiguous 500 (NO_MATCH) with enableP1=true -> invokes mock P1 loop
+    const p1Res = await fetch(`${daemon.url}/api/triage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        sessionId: "p1-session",
+        url: `${targetBaseUrl}/mystery-500`,
+        enableP1: true
+      })
+    });
+    expect(p1Res.status).toBe(200);
+    const p1Body = (await p1Res.json()) as {
+      verdict: { kind: string; evidence?: string[]; citations?: string[] };
+      modelInvoked: boolean;
+      hypothesisTurns?: unknown[];
+    };
+    expect(p1Body.verdict.kind).toBe("HYPOTHESIS");
+    expect(p1Body.modelInvoked).toBe(true);
+    expect(p1Body.hypothesisTurns).toHaveLength(2);
+    expect(p1Body.verdict.evidence?.length).toBe(1);
+    expect(p1Body.verdict.citations?.length).toBe(1);
+    expect(getCalls()).toBe(before + 2);
   });
 });

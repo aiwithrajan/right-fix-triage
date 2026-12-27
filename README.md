@@ -49,24 +49,31 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 
 ## Status
 
-**M0–M4 complete**:
+**v1 complete (M0–M5)**:
 - `@right-fix-triage/core` — Zod schemas + JSON Schema export, CORS/CSP structural safety guards, `R1`–`R6` pure rule engine (`R3` before `R1`), quiet-window guard, stratified metrics helpers (28/28 tests).
 - `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/header/URL redaction, legacy & modern Chromium CSP parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking, replay verifier (`PlaywrightVerifier`) with live-response safety checks & `SETTLED` → `ABSTAIN` demotion, `runTriageOnce`, 10-site smoke check (0 false positives, 0 LLM calls), and M2 demo (20/20 tests).
-- `@right-fix-triage/daemon` — `127.0.0.1` HTTP REST server + atomic JSON run store (`JsonRunStore`), static UI hosting (2/2 integration tests).
-- `@right-fix-triage/ui` — React + Vite single-page verdict workspace (browser-verified live against `https://example.com`).
-- `@right-fix-triage/eval` — 48 stratified fixtures (`R1`–`R6`, 10 `NEGATIVE` quiet windows, 6 `UNKNOWN`) with validity metadata, per-class accuracy/abstention/evidence-closure report, risk-coverage curve, `pass^5: 100.0%`, `0.0%` quiet-window FP rate, `50.0%` actionable gate hit rate (`33.3%` overall), falsification check `PASS` (2/2 tests). *(Note: synthetic fixture baseline — live field `gateHitRate` and `overrideRate` are tracked per session in the UI.)*
+- `@right-fix-triage/hypothesis` — Optional P1 loop with weighted `h_t` hypothesis state, strict 4-tool allowlist (`inspect_console`, `inspect_network`, `inspect_redirects`, `assert_header`), explicit opaque `sessionHandle`, version-pinned docs snapshot (no blog posts, superseded filtered out, `<= 1,050` tokens/lookup), OpenAI-compatible router adapter, and hard evidence-closure / citation / safety gates on `CONFIRM` (8/8 tests).
+- `@right-fix-triage/daemon` — `127.0.0.1` HTTP REST server + atomic JSON run store (`JsonRunStore`), optional P1 routing **only** on `NO_MATCH`, static UI hosting (3/3 integration tests).
+- `@right-fix-triage/ui` — React + Vite single-page verdict workspace (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`, `Missing observation`, `Deterministic — 0 LLM calls`, receipt, **Re-verify Now**, override, fixture JSON export, P1 turn trace, live session metrics).
+- `@right-fix-triage/eval` — 48 stratified fixtures (`R1`–`R6`, 10 `NEGATIVE` quiet windows, 6 `UNKNOWN`) with validity metadata, per-class report, risk-coverage curve, `pass^5: 100.0%`, `0.0%` quiet-window FP rate, `50.0%` actionable gate hit rate (`33.3%` overall), falsification check `PASS` (2/2 tests). *(Synthetic baseline — track live `gateHitRate` and `overrideRate` per session in production.)*
 
-Next: **M5** — Optional P1 hypothesis loop (`packages/hypothesis`: weighted `h_t` state, strict 4-tool surface, opaque `sessionHandle`, version-pinned docs budget ~1,050 tokens, evidence closure gate).
+Next (Phase 2): **Chrome MV3 extension** (`chrome.debugger` / CDP) reusing `@right-fix-triage/core` unchanged.
 
 ## Quick Start
 
 ```bash
 npm install
-npm run typecheck
 npm run build
+npm run typecheck
 npm test
 npm run eval -w @right-fix-triage/eval
 npm start                                               # Serves UI + API at http://127.0.0.1:4321
 npm run demo -w @right-fix-triage/collector-playwright
 npm run smoke -w @right-fix-triage/collector-playwright
+```
+
+### Optional P1 Hypothesis Loop (Only Runs on `NO_MATCH`)
+
+```bash
+OPENAI_API_KEY=... OPENAI_BASE_URL=https://api.openai.com/v1 OPENAI_MODEL=gpt-4o-mini npm start
 ```
