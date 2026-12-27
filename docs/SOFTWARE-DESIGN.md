@@ -6,6 +6,7 @@
 | **Date** | 2026-12-28 |
 | **Source docs** | `PRD-Right-Fix-Triage.md`, `Tech-Stack-Right-Fix-Triage.md`, `Retrieving-the-Right-Fix.md` |
 | **Build target** | Phase 1: M0–M2 in Playwright/CDP (M3–M5 follow); Phase 2: Chrome MV3 extension |
+| **Runtime** | Node `>=20.18.0` (verified on `v20.18.0`; no Node 22-only APIs used) |
 
 > [!NOTE]
 > This SDD maps every standard type of software design directly onto **Right Fix Triage**. Where fields or mechanics extend the draft v0.1 baseline in `Tech-Stack-Right-Fix-Triage.md` (to make `R1`–`R6` unambiguous and testable), they are marked as **proposed additions** for approval before coding.
@@ -468,7 +469,7 @@ sequenceDiagram
 
 ### 6.1 Stage 0 Deterministic Rule Engine (`registry.ts`)
 
-Rules run in deterministic order `R1 → R6`. First unambiguous match wins; any rule whose **refusal condition** triggers emits an explicit `ABSTAIN` (naming the unavailable signal or unsafe condition) instead of silently guessing downstream.
+Rules run in deterministic order `R3 → R1 → R2 → R4 → R5 → R6` (`R3` runs before `R1` so an active `OPTIONS` preflight failure is never shadowed by a missing `ACAO` on the actual response). First unambiguous match wins; any rule whose **refusal condition** triggers emits an explicit `ABSTAIN` (naming the unavailable signal or unsafe condition) instead of silently guessing downstream.
 
 | Rule | Match Preconditions (All Must Hold) | Deterministic Fix Output | Replay Assertion | Refusal / `ABSTAIN` Trigger |
 |---|---|---|---|---|

@@ -49,11 +49,13 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 
 ## Status
 
-**M0–M2 complete (defensible Playwright demo checkpoint reached)**:
+**M0–M3 complete**:
 - `@right-fix-triage/core` — Zod schemas + JSON Schema export, CORS/CSP structural safety guards, `R1`–`R6` pure rule engine (`R3` before `R1`), quiet-window guard, stratified metrics helpers (28/28 tests).
-- `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/header/URL redaction, legacy & modern Chromium CSP parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking, replay verifier (`PlaywrightVerifier`) with live-response safety checks & `SETTLED` → `ABSTAIN` demotion, `runTriageOnce`, 10-site smoke check (0 false positives, 0 LLM calls, 0.51–4.93 ms gate latency), and interactive M2 demo (20/20 tests).
+- `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/header/URL redaction, legacy & modern Chromium CSP parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking, replay verifier (`PlaywrightVerifier`) with live-response safety checks & `SETTLED` → `ABSTAIN` demotion, `runTriageOnce`, 10-site smoke check (0 false positives, 0 LLM calls), and M2 demo (20/20 tests).
+- `@right-fix-triage/daemon` — `127.0.0.1` HTTP REST server + atomic JSON run store (`JsonRunStore`), `/api/triage`, `/api/runs/:id/reverify`, `/api/runs/:id/override`, `/api/sessions/:id/metrics`, static UI hosting (2/2 integration tests).
+- `@right-fix-triage/ui` — React + Vite single-page verdict workspace (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`, `Missing observation`, `Deterministic — 0 LLM calls`, verification receipt, **Re-verify Now**, human override, eval fixture JSON export, live session gate hit rate). Verified end-to-end in a live browser against `https://example.com`.
 
-Next: **M3** — Local daemon + single-page React/Vite verdict UI (`SETTLED` / `HYPOTHESIS` / `ABSTAIN`, receipt, **Re-verify Now**, override, session gate hit rate).
+Next: **M4** — Evaluation harness (stratified per-class fixtures + negative-window slice + validity metadata + risk-coverage report + falsification check).
 
 ## Quick Start
 
@@ -62,6 +64,7 @@ npm install
 npm run typecheck
 npm run build
 npm test
+npm start                                               # Serves UI + API at http://127.0.0.1:4321
 npm run demo -w @right-fix-triage/collector-playwright
 npm run smoke -w @right-fix-triage/collector-playwright
 ```
