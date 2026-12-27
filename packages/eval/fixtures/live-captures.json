@@ -1,0 +1,955 @@
+[
+  {
+    "id": "live-example-com-1",
+    "description": "Live public capture from https://example.com",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://example.com/",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "example.com",
+          ":method": "GET",
+          ":path": "/",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/html; charset=utf-8",
+        "headers": {
+          "age": "5",
+          "allow": "GET, HEAD",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a70ba6845aef65c9-FRA",
+          "content-encoding": "br",
+          "content-type": "text/html; charset=utf-8",
+          "date": "Sun, 27 Dec 2026 22:09:35 GMT",
+          "last-modified": "Wed, 23 Dec 2026 16:49:07 GMT",
+          "server": "cloudflare"
+        },
+        "bodySnippet": "<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\n"
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "live-developer-mozilla-org-2",
+    "description": "Live public capture from https://developer.mozilla.org/en-US/",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://developer.mozilla.org/en-US/",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "developer.mozilla.org",
+          ":method": "GET",
+          ":path": "/en-US/",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/html",
+        "headers": {
+          "accept-ranges": "bytes",
+          "age": "1616",
+          "alt-svc": "h3=\":443\";ma=86400,h3-29=\":443\";ma=86400,h3-27=\":443\";ma=86400",
+          "cache-control": "public, max-age=3600",
+          "content-encoding": "br",
+          "content-length": "14123",
+          "content-security-policy": "default-src 'self'; script-src 'report-sample' 'self' 'wasm-unsafe-eval' assets.codepen.io production-assets.codepen.io https://js.stripe.com transcend-cdn.com 'sha256-XNBp89FG76amD8BqrJzyflxOF9PaWPqPqvJfKZPCv7M=' 'sha256-YCNoU9DNiinACbd8n6UPyB/8vj0kXvhkOni9/06SuYw=' 'sha256-PZjP7OR6mBEtnvXIZfCZ5PuOlxoDF1LDZL8aj8c42rw='; script-src-elem 'report-sample' 'self' 'wasm-unsafe-eval' assets.codepen.io production-assets.codepen.io https://js.stripe.com transcend-cdn.com 'sha256-XNBp89FG76amD8BqrJzyflxOF9PaWPqPqvJfKZPCv7M=' 'sha256-YCNoU9DNiinACbd8n6UPyB/8vj0kXvhkOni9/06SuYw=' 'sha256-PZjP7OR6mBEtnvXIZfCZ5PuOlxoDF1LDZL8aj8c42rw='; style-src 'report-sample' 'self' 'unsafe-inline' transcend-cdn.com; object-src 'none'; base-uri 'self'; connect-src 'self' developer.allizom.org bcd.developer.allizom.org bcd.developer.mozilla.org updates.developer.allizom.org updates.developer.mozilla.org https://incoming.telemetry.mozilla.org https://observatory-api.mdn.allizom.net https://observatory-api.mdn.mozilla.net telemetry.transcend.io telemetry.us.transcend.io transcend-cdn.com https://api.github.com/search/issues https://api.stripe.com; font-src 'self'; frame-src 'self' mdn.github.io *.mdnplay.dev *.mdnyalp.dev *.play.test.mdn.allizom.net https://v2.scrimba.com https://scrimba.com jsfiddle.net www.youtube-nocookie.com codepen.io survey.alchemer.com https://js.stripe.com; img-src 'self' data: *.githubusercontent.com *.gravatar.com mozillausercontent.com firefoxusercontent.com profile.stage.mozaws.net profile.accounts.firefox.com developer.mozilla.org mdn.dev wikipedia.org upload.wikimedia.org https://mdn.github.io/shared-assets/ https://mdn.dev/; manifest-src 'self'; media-src 'self' archive.org videos.cdn.mozilla.net https://mdn.github.io/shared-assets/; child-src 'self'; worker-src 'self';",
+          "content-type": "text/html",
+          "date": "Sun, 27 Dec 2026 22:09:36 GMT",
+          "etag": "\"0952d751c63c989e575515de88003e60\"",
+          "expires": "Sun, 27 Dec 2026 02:16:50 GMT",
+          "last-modified": "Sun, 27 Dec 2026 00:38:33 GMT",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "server": "Google Frontend",
+          "strict-transport-security": "max-age=63072000",
+          "vary": "Accept-Encoding",
+          "via": "1.1 google, 1.1 varnish, 1.1 varnish, 1.1 varnish",
+          "x-cache": "MISS, HIT, HIT",
+          "x-cache-hits": "0, 3615, 0",
+          "x-cloud-trace-context": "03bd7cd3fd0400b9c4ef9e3d4fe63277",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "x-goog-generation": "1798331913015246",
+          "x-goog-hash": "crc32c=30Pa+A==, md5=CVLXUcY8mJ5XVRXeiAA+YA==",
+          "x-goog-meta-goog-reserved-file-mtime": "1798331212",
+          "x-goog-metageneration": "1",
+          "x-goog-storage-class": "STANDARD",
+          "x-goog-stored-content-encoding": "identity",
+          "x-goog-stored-content-length": "122465",
+          "x-guploader-uploadid": "AEM5jnFyL-Hrdqk9IF7LVgB61Qi-AYH8R9dcpd5Ohyxp3UK3M6v1tuvfrxrwfEzGJsX5jaJn",
+          "x-served-by": "cache-sin-wsss1830041-SIN, cache-sin-wsss1830041-SIN, cache-sin-wsss1830041-SIN, cache-qaz-vilk4770024-QAZ",
+          "x-timer": "S1798409376.454681,VS0,VE65"
+        },
+        "bodySnippet": "\n      <!doctype html>\n      <html\n        lang=\"en-US\"\n        data-theme=\"light dark\"\n        data-renderer=\"Homepage\"\n        \n        \n      >\n        <head>\n          <meta charset=\"UTF-8\" />\n          <meta\n            name=\"viewport\"\n            content=\"width=device-width, initial-scale=1.0\"\n          />\n          <title>MDN Web Docs</title>\n          \n          <script>try {\n  document.documentElement.dataset.theme =\n    localStorage.getItem(\"theme\") || \"light dark\";\n} catch (error) {\n  console.warn(\"Unable to set theme\", error);\n}\n\ntry {\n  if (localStorage.getItem(\"nop\") === \"yes\") {\n    document.documentElement.dataset[\"nop\"] = \"yes\";\n  }\n} catch (error) {\n  console.warn(\"Unable to set nop\", error);\n}\n</script>\n          <link rel=\"stylesheet\" href=\"/static/client/styles-global.11c9a1a9ee9d6692.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-homepage.0980eec27925cc11.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-homepage-header.da8a69fafe1cfb00.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-homepage-hero.61cf31e2c2f1b72c.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-mandala.8fbfeb0567dbde40.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-homepage-body.22274e9a4a78b7ae.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-featured-articles.770034368883a9ae.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-latest-news.4e8f60fdbf19d588.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-recent-contributions.ddcab7ad78446b98.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-homepage-footer.5d6588cf8c9b4dc6.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/3391.b611fbe2dc694a57.css\" fetchpriority=\"high\" /><link rel=\"stylesheet\" href=\"/static/client/styles-homepage-contributor-spotlight.9d9b306c201f94e2.css\" fetchpriority"
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "live-www-ietf-org-3",
+    "description": "Live public capture from https://www.ietf.org",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://www.ietf.org/",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "www.ietf.org",
+          ":method": "GET",
+          ":path": "/",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/html; charset=utf-8",
+        "headers": {
+          "age": "728",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, max-age=14400",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a70ba69bbf5c8f95-KNU",
+          "content-encoding": "br",
+          "content-type": "text/html; charset=utf-8",
+          "cross-origin-opener-policy": "same-origin",
+          "date": "Sun, 27 Dec 2026 22:09:39 GMT",
+          "expires": "Mon, 28 Dec 2026 02:09:39 GMT",
+          "last-modified": "Sun, 27 Dec 2026 21:59:24 GMT",
+          "referrer-policy": "same-origin",
+          "server": "cloudflare",
+          "set-cookie": "[REDACTED]",
+          "vary": "Cookie, accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "bodySnippet": "\n\n <!doctype html><!--[if lt IE 7]>      <html lang=\"en\" class=\"no-js lt-ie9 lt-ie8 lt-ie7\"> <![endif]--><!--[if IE 7]>         <html lang=\"en\" class=\"no-js lt-ie9 lt-ie8\"> <![endif]--><!--[if IE 8]>         <html lang=\"en\" class=\"no-js lt-ie9\"> <![endif]--><!--[if gt IE 8]><!--><html lang=\"en\" class=\"no-js\"><!--<![endif]--><head> <meta charset=\"utf-8\"/><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"/><title>IETF  | Internet Engineering Task Force</title><meta name=\"description\" content=\"The Internet Engineering Task Force (IETF) is the premier Internet standards body, developing open standards through open processes.\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/><meta name=\"twitter:card\" content=\"summary\"/><meta name=\"twitter:title\" content=\"Home\"/><meta name=\"twitter:description\" content=\"Read more about the Internet Engineering Task Force (IETF), the premier standards development organization (SDO) for the Internet.\"><meta name=\"twitter:image\" content=\"/media/images/ietf-logo-500-square-250x250.original.jpg\"><meta property=\"fb:app_id\" content=\"\"/><meta property=\"og:type\" content=\"website\"/><meta property=\"og:url\" content=\"/\"/><meta property=\"og:title\" content=\"Home\"/><meta property=\"og:image\" content=\"/media/images/ietf-logo-500-square-250x250.original.jpg\"/><meta property=\"og:description\" content=\"Read more about the Internet Engineering Task Force (IETF), the premier standards development organization (SDO) for the Internet.\"/><meta property=\"og:site_name\" content=\"IETF\"/> <link href=\"https://static.ietf.org/fonts/inter/import.css\" rel=\"stylesheet\"/> <script defer=\"defer\" src=\"/static/dist/main.fbd56cfccb3b.js\"></script><link href=\"/static/dist/main.cfe8ebfd9423.css\" rel=\"stylesheet\"></head><body class=\"template-home-page\">  \n\n<header class=\"header\">\n    <a href=\"#content\" class=\"visually-hidden visually-hidden-focusable\">Skip to main content</a>\n    <nav\n        class=\"navbar navbar-expand-lg\"\n        aria-label=\"Main\"\n    >\n        <div class=\"container position-relative\">\n    ",
+        "cookieAttributes": [
+          {
+            "name": "__cf_bm",
+            "sameSite": "None",
+            "secure": true,
+            "httpOnly": true
+          }
+        ]
+      },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Cannot read properties of undefined (reading 'setDefaults')"
+        }
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "live-httpbin-org-4",
+    "description": "Live public capture from https://httpbin.org/get",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://httpbin.org/get",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "httpbin.org",
+          ":method": "GET",
+          ":path": "/get",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": {
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate",
+          "content-length": "892",
+          "content-type": "application/json",
+          "date": "Sun, 27 Dec 2026 22:09:41 GMT",
+          "x-content-type-options": "nosniff"
+        },
+        "bodySnippet": "{\n  \"args\": {},\n  \"headers\": {\n    \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7\",\n    \"Accept-Encoding\": \"gzip, deflate, br, zstd\",\n    \"Host\": \"httpbin.org\",\n    \"Priority\": \"u=0, i\",\n    \"Sec-Ch-Ua\": \"\\\"Not:A-Brand\\\";v=\\\"8\\\", \\\"Chromium\\\";v=\\\"156\\\", \\\"HeadlessChrome\\\";v=\\\"156\\\"\",\n    \"Sec-Ch-Ua-Mobile\": \"?0\",\n    \"Sec-Ch-Ua-Platform\": \"\\\"macOS\\\"\",\n    \"Sec-Fetch-Dest\": \"document\",\n    \"Sec-Fetch-Mode\": \"navigate\",\n    \"Sec-Fetch-Site\": \"none\",\n    \"Sec-Fetch-User\": \"?1\",\n    \"Upgrade-Insecure-Requests\": \"1\",\n    \"User-Agent\": \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36\"\n  },\n  \"method\": \"GET\",\n  \"origin\": \"2409:40e3:399:18da:b1ae:3141:2b3c:e172\",\n  \"url\": \"https://httpbin.org/get\"\n}\n"
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "live-httpbin-org-5",
+    "description": "Live public capture from https://httpbin.org/status/200",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://httpbin.org/status/200",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "httpbin.org",
+          ":method": "GET",
+          ":path": "/status/200",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/html; charset=utf-8",
+        "headers": {
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate",
+          "content-length": "0",
+          "content-type": "text/html; charset=utf-8",
+          "date": "Sun, 27 Dec 2026 22:09:43 GMT",
+          "x-content-type-options": "nosniff"
+        },
+        "bodySnippet": ""
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "live-www-iana-org-6",
+    "description": "Live public capture from https://www.iana.org/domains/reserved",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://www.iana.org/domains/reserved",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "www.iana.org",
+          ":method": "GET",
+          ":path": "/domains/reserved",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/html; charset=utf-8",
+        "headers": {
+          "age": "6745",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, max-age=21603",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a70ba6bf397cdca8-FRA",
+          "content-encoding": "br",
+          "content-security-policy": "upgrade-insecure-requests; default-src 'self' https://*.iana.org; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://cse.google.com https://clients1.google.com; style-src 'self' 'unsafe-inline' https://www.google.com; child-src 'self' https://www.youtube.com https://clients1.google.com https://cse.google.com https://www.google.com/; img-src 'self' https://data.iana.org https://www.iana.org https://www.google.com https://www.googleapis.com https://clients1.google.com https://*.gstatic.com;",
+          "content-type": "text/html; charset=UTF-8",
+          "cross-origin-opener-policy": "same-origin",
+          "date": "Sun, 27 Dec 2026 22:09:44 GMT",
+          "expires": "Sun, 27 Dec 2026 21:29:30 GMT",
+          "last-modified": "Wed, 23 Dec 2026 17:35:20 GMT",
+          "referrer-policy": "same-origin",
+          "server": "cloudflare",
+          "strict-transport-security": "max-age=48211200; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff, nosniff",
+          "x-frame-options": "DENY"
+        },
+        "bodySnippet": "<!doctype html><html><head><title>IANA-managed Reserved Domains</title><meta charset=\"utf-8\"><meta content=\"text/html; charset=utf-8\" http-equiv=\"Content-type\"><meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"><link href=\"/static/css/iana_website.1f6ad823fdc5.css\" rel=\"stylesheet\"><link rel=\"shortcut icon\" href=\"/static/img/bookmark_icon.e14a2530b3e9.ico\" type=\"image/ico\"><script src=\"/static/js/jquery.a8e7cabd4d49.js\"></script><script defer src=\"/static/js/dtable.46ee921d4414.js\"></script><script defer src=\"/static/js/relative-time.afe302b05f0d.js\"></script></head><body><header><div id=\"header\"><div id=\"logo\"><a href=\"/\"><img alt=\"Homepage\" src=\"/static/img/iana-logo-header.426b3ac01d35.svg\"></a></div><div class=\"navigation\"><ul><li><a href=\"/domains\">Domains</a></li><li><a href=\"/protocols\">Protocols</a></li><li><a href=\"/numbers\">Numbers</a></li><li><a href=\"/about\">About</a></li></ul></div></div></header><div id=\"body\"><article class=\"hemmed sidenav\"><main><h1>IANA-managed Reserved Domains</h1><p>Certain domains are set aside, and nominally registered to “IANA”, for specific policy or technical purposes.</p><h2>Example domains</h2><p>As described in <a href=\"/go/rfc2606\">RFC 2606</a> and <a href=\"/go/rfc6761\">RFC 6761</a>, a number of domains such as <span class=\"domain label\">example.com</span> and <span class=\"domain label\">example.org</span> are maintained for documentation purposes. These domains may be used as illustrative examples in documents without prior coordination with us. They are not available for registration or transfer.</p><h2>Test IDN top-level domains</h2><p>These domains were temporarily delegated by IANA for the <a href=\"https://www.icann.org/en/announcements/details/successful-evaluations-of-test-idn-tlds-31-1-2008-en\">IDN Evaluation</a> conducted by <a href=\"http://www.icann.org/\">ICANN</a>.</p><div class=\"dtable-wrap\"><table class=\"dtable\" id=\"arpa-table\"><thead><tr><th>Domain</th><th>Domain (A-label)</th><th>Language</th><th>Script</th></tr></thead><tbody><tr><td>إختب"
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "live-www-w3-org-7",
+    "description": "Live public capture from https://www.w3.org",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://www.w3.org/",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "www.w3.org",
+          ":method": "GET",
+          ":path": "/",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/html; charset=utf-8",
+        "headers": {
+          "age": "456057",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, s-maxage=7776000",
+          "cf-cache-status": "HIT",
+          "cf-ray": "a70ba6e1fafb8fb9-KNU",
+          "content-encoding": "br",
+          "content-security-policy": "frame-ancestors 'self' https://cms.w3.org/ https://cms-dev.w3.org/; upgrade-insecure-requests",
+          "content-type": "text/html; charset=UTF-8",
+          "date": "Sun, 27 Dec 2026 22:09:50 GMT",
+          "server": "cloudflare",
+          "set-cookie": "[REDACTED]",
+          "strict-transport-security": "max-age=15552000; includeSubdomains; preload",
+          "vary": "Origin,Accept-Encoding",
+          "x-backend": "sf-frontend",
+          "x-content-type-options": "nosniff",
+          "x-frontend-content": "PUBLISHED",
+          "x-request-id": "a6e028a7f900723c",
+          "x-strata-cache-tags": "homepage,blogListing,pressReleasesListing,eventsListing,newsListing,ecosystemsLandingPage,blogPosts,newsArticles,pressReleases,members"
+        },
+        "bodySnippet": "<!doctype html>\n<html dir=\"ltr\" lang=\"en\" class=\"no-js\">\n<head>\n    <title>W3C</title>\n\n<meta charset=\"utf-8\"/>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n<link rel=\"home\" href=\"https://www.w3.org/\"/>\n<link rel=\"icon\" type=\"image/png\" href=\"https://www.w3.org/assets/logos/w3c-2025/favicons/favicon-32.png\"/>\n<link rel=\"apple-touch-icon\" type=\"image/png\" href=\"https://www.w3.org/assets/logos/w3c-2025/favicons/favicon-180.png\"/>\n\n<link rel=\"stylesheet\" href=\"https://www.w3.org/assets/website-2021/styles/core.css?ver=1.6\" media=\"screen\"/>\n\n<!--\nCSS Mustard Cut\nPrint (Edge doesn't apply to print otherwise)\nEdge, Chrome 39+, Opera 26+, Safari 9+, iOS 9+, Android ~5+, Android UCBrowser ~11.8+\nFF 47+\n-->\n<link rel=\"stylesheet\" id=\"advanced-stylesheet\"\n      href=\"https://www.w3.org/assets/website-2021/styles/advanced.css?ver=1.6\" media=\"\n            only print,\n            only all and (pointer: fine), only all and (pointer: coarse), only all and (pointer: none),\n            only all and (min--moz-device-pixel-ratio:0) and (display-mode:browser), (min--moz-device-pixel-ratio:0) and (display-mode:fullscreen)\n        \">\n<link rel=\"stylesheet\" href=\"https://www.w3.org/assets/website-2021/styles/print.css?ver=1.6\" media=\"print\"/>\n\n<script src=\"https://www.w3.org/assets/website-2021/js/libraries/fontfaceobserver.js?ver=1.6\"></script>\n\n<script>\n    var myFont = new FontFaceObserver('Noto Sans');\n\n    Promise.all([myFont.load()]).then(function () {\n        document.documentElement.className += \" fonts-loaded\";\n    });\n\n    (function () {\n        var linkEl = document.getElementById('advanced-stylesheet');\n        if (window.matchMedia && window.matchMedia(linkEl.media).matches) {\n            var script = document.createElement('script');\n            script.src = 'https://www.w3.org/assets/website-2021/js/main.js?ver=1.6';\n            script.defer = true;\n            document.querySelector('head').appendChild(script);\n            (function (H) {\n                H.className = H.className.replace(/\\bno-j",
+        "cookieAttributes": [
+          {
+            "name": "__cf_bm",
+            "sameSite": "None",
+            "secure": true,
+            "httpOnly": true
+          }
+        ]
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "live-github-com-8",
+    "description": "Live public capture from https://github.com/robots.txt",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://github.com/robots.txt",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "github.com",
+          ":method": "GET",
+          ":path": "/robots.txt",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/plain",
+        "headers": {
+          "accept-ranges": "bytes",
+          "content-encoding": "gzip",
+          "content-length": "2010",
+          "content-type": "text/plain",
+          "date": "Sun, 27 Dec 2026 22:09:54 GMT",
+          "etag": "W/\"6b3099cd-75ee\"",
+          "last-modified": "Sun, 27 Dec 2026 04:53:33 GMT",
+          "server": "github.com",
+          "set-cookie": "[REDACTED]",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding, Accept, X-Requested-With",
+          "x-frame-options": "DENY",
+          "x-github-edge-region": "centralindia",
+          "x-github-request-id": "D04F:3008C5:A20A78F:F0CDE0E:6B318CB2"
+        },
+        "bodySnippet": "# If you would like to crawl GitHub contact us via https://support.github.com?tags=dotcom-robots\n# We also provide an extensive API: https://docs.github.com\nSitemap: https://github.com/sitemap_marketing.xml\n\nUser-agent: GPTBot\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nCrawl-delay: 1\nAllow: /*?tab=achievements&achievement=*\nAllow: /marketplace/*?tab=readme$\nAllow: /marketplace/*?tab=transparency$\nAllow: /enterprise/contact?*\nAllow: /enterprise/contact/data-residency?*\nAllow: /features/codespaces?*\nAllow: /features/copilot/plans?*\nAllow: /security/advanced-security/demo?*\nAllow: /security/contact-sales?*\nAllow: /security/plans?*\nAllow: /topics/*?q=*\nAllow: /topics/*?*&q=*\nAllow: /orgs/*/repositories?q=*\nAllow: /orgs/*/repositories?*&q=*\nAllow: /open-source/github-secure-open-source-fund/projects$\nAllow: /open-source/github-secure-open-source-fund/projects?*\nDisallow: /account-login\nDisallow: /copilot/\nDisallow: /copilot/c/\nDisallow: /ekansa/Open-Context-Data\nDisallow: /ekansa/opencontext-*\nDisallow: /Explodingstuff/\nDisallow: /gist/\nDisallow: /search/advanced\nDisallow: /search$\nDisallow: /*/*/pulse_committer_data.json$\nDisallow: /*/*/pulse_committer_data.json?*\nDisallow: /*/archive/\nDisallow: /*/blame/\nDisallow: /*/cache/\nDisallow: /*/raw/\nDisallow: /*/tree/\nDisallow: */tarball/\nDisallow: */zipball/\nDisallow: /.git/\nDisallow: */.git/\nDisallow: /*.git$\nDisallow: /*.atom$\nDisallow: /*report-abuse?report=*\nDisallow: /*/*/commits/\nDisallow: /marketplace/*/*?tab=readme$\nDisallow: /marketplace/*/*?tab=transparency$\nDisallow: /marketplace/*?*?tab=readme$\nDisallow: /marketplace/*?*?tab=transparency$\nDisallow: /marketplace/actions?tab=readme$\nDisallow: /marketplace/actions?tab=transparency$\nDisallow: /marketplace/free-trials?tab=readme$\nDisallow: /marketplace/free-trials?tab=transparency$\nDisallow: /marketplace/manage?tab=readme$\nDisallow: /marketplace/manage?tab=transparency$\nDisallow: /",
+        "cookieAttributes": [
+          {
+            "name": "_gh_sess",
+            "sameSite": "Lax",
+            "secure": true,
+            "httpOnly": true
+          },
+          {
+            "name": "_octo",
+            "sameSite": "Lax",
+            "secure": true,
+            "httpOnly": false
+          },
+          {
+            "name": "logged_in",
+            "sameSite": "Lax",
+            "secure": true,
+            "httpOnly": true
+          }
+        ]
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "live-api-github-com-9",
+    "description": "Live public capture from https://api.github.com/zen",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://api.github.com/zen",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "api.github.com",
+          ":method": "GET",
+          ":path": "/zen",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/plain;charset=utf-8",
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning",
+          "content-encoding": "gzip",
+          "content-length": "55",
+          "content-security-policy": "default-src 'none'",
+          "content-type": "text/plain;charset=utf-8",
+          "date": "Sun, 27 Dec 2026 22:09:55 GMT",
+          "referrer-policy": "origin-when-cross-origin, strict-origin-when-cross-origin",
+          "server": "github.com",
+          "strict-transport-security": "max-age=31536000; includeSubdomains; preload",
+          "vary": "Accept-Encoding, Accept, X-Requested-With",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "deny",
+          "x-github-api-version-selected": "2022-11-28",
+          "x-github-edge-region": "centralindia",
+          "x-github-request-id": "D052:0C8D:E54C27:16D4274:6B318CB3",
+          "x-ratelimit-limit": "60",
+          "x-ratelimit-remaining": "59",
+          "x-ratelimit-reset": "1798412995",
+          "x-ratelimit-resource": "core",
+          "x-ratelimit-used": "1",
+          "x-xss-protection": "0"
+        },
+        "bodySnippet": "Approachable is better than simple."
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "live-www-rfc-editor-org-10",
+    "description": "Live public capture from https://www.rfc-editor.org",
+    "source": "playwright-live-capture",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://www.rfc-editor.org/",
+      "request": {
+        "method": "GET",
+        "headers": {
+          ":authority": "www.rfc-editor.org",
+          ":method": "GET",
+          ":path": "/",
+          ":scheme": "https",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/html;charset=utf-8",
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cache-control": "public, max-age=600, stale-while-revalidate=600",
+          "cf-cache-status": "DYNAMIC",
+          "cf-ray": "a70ba708cefa8fbc-KNU",
+          "content-encoding": "br",
+          "content-type": "text/html;charset=utf-8",
+          "date": "Sun, 27 Dec 2026 22:09:58 GMT",
+          "server": "cloudflare",
+          "set-cookie": "[REDACTED]"
+        },
+        "bodySnippet": "<!DOCTYPE html><html  lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>RFC Editor</title><link rel=\"preconnect\" href=\"https://static.ietf.org\" crossorigin><script type=\"importmap\">{\"imports\":{\"#entry\":\"/_nuxt/1.190.2/DEN30o6e.js\"}}</script><script>function _updateScrollbarWidth(){if(!document.body||!document.body.style)return;document.body.style.setProperty('--rfc-editor-org-scrollbar-width',(window.innerWidth-document.documentElement.clientWidth)+'px')}window.addEventListener('resize', _updateScrollbarWidth, false);document.addEventListener('DOMContentLoaded', _updateScrollbarWidth, false);window.addEventListener('load', _updateScrollbarWidth);window.setInterval(_updateScrollbarWidth,1000)</script><link rel=\"stylesheet\" href=\"https://static.ietf.org/fonts/inter/import.css\"><link rel=\"stylesheet\" href=\"/_nuxt/1.190.2/style.CtW2OxrL.css\" crossorigin><style>html{font-family:Inter,sans-serif}</style><link rel=\"preload\" as=\"font\" type=\"font/woff2\" href=\"https://static.ietf.org/fonts/inter/inter-latin.woff2\" crossorigin><script type=\"module\" src=\"/_nuxt/1.190.2/DEN30o6e.js\" crossorigin></script><meta name=\"generator\" content=\"Nuxt\"><meta name=\"description\" content=\"The official home of RFCs. RFCs outline computer networking and Internet foundations, including Internet Standards and historical or informative content.\"><meta property=\"og:title\" content=\"RFC Editor\"><meta property=\"og:image\" content=\"https://www.rfc-editor.org/api/v1/meta-thumbnail/rfc-editor-logo-1200x630.png\"><meta property=\"og:image:alt\" content=\"The official home of RFCs. RFCs outline computer networking and Internet foundations, including Internet Standards and historical or informative content.\"><meta property=\"og:image:type\" content=\"image/png\"><meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\"><meta property=\"og:url\" content=\"https://www.rfc-editor.org/\"><meta property=\"og:description\" content=\"The official home of RFCs. RFCs outline compute",
+        "cookieAttributes": [
+          {
+            "name": "__cf_bm",
+            "sameSite": "None",
+            "secure": true,
+            "httpOnly": true
+          }
+        ]
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": {
+      "version": "live-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "cap-r1-missing-acao",
+    "description": "Real Chromium capture for R1",
+    "source": "playwright-chromium-capture",
+    "errorClass": "R1",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "http://127.0.0.1:4000/api/no-cors",
+      "request": {
+        "method": "GET",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "connection": "keep-alive",
+          "host": "127.0.0.1:53306",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "origin": "https://app.example.com",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\""
+        },
+        "pageOrigin": "https://app.example.com"
+      },
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": {
+          "connection": "keep-alive",
+          "date": "Sun, 27 Dec 2026 22:10:03 GMT",
+          "keep-alive": "timeout=5",
+          "transfer-encoding": "chunked",
+          "content-type": "application/json"
+        },
+        "bodySnippet": "{\"ok\":true}"
+      },
+      "redirects": [],
+      "consoleErrors": [],
+      "allowlistOrigins": [
+        "https://app.example.com"
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R1",
+    "validity": {
+      "version": "chromium-1248-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "cap-r1-redirect-strip",
+    "description": "Real Chromium capture for R1",
+    "source": "playwright-chromium-capture",
+    "errorClass": "R1",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "http://127.0.0.1:4000/api/no-cors",
+      "request": {
+        "method": "GET",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "connection": "keep-alive",
+          "host": "127.0.0.1:53306",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "origin": "https://app.example.com",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\""
+        },
+        "pageOrigin": "https://app.example.com"
+      },
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": {
+          "connection": "keep-alive",
+          "date": "Sun, 27 Dec 2026 22:10:03 GMT",
+          "keep-alive": "timeout=5",
+          "transfer-encoding": "chunked",
+          "content-type": "application/json"
+        },
+        "bodySnippet": "{\"ok\":true}"
+      },
+      "redirects": [
+        {
+          "from": "http://127.0.0.1:4000/redirect-strip",
+          "to": "http://127.0.0.1:4000/api/no-cors",
+          "status": 302,
+          "acaoPresent": true
+        }
+      ],
+      "consoleErrors": [],
+      "allowlistOrigins": [
+        "https://app.example.com"
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R1",
+    "validity": {
+      "version": "chromium-1248-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "cap-r3-preflight",
+    "description": "Real Chromium capture for R3",
+    "source": "playwright-chromium-capture",
+    "errorClass": "R3",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "http://127.0.0.1:4000/api/no-cors",
+      "request": {
+        "method": "GET",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "connection": "keep-alive",
+          "host": "127.0.0.1:53306",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "origin": "https://app.example.com",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\""
+        },
+        "pageOrigin": "https://app.example.com"
+      },
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": {
+          "connection": "keep-alive",
+          "date": "Sun, 27 Dec 2026 22:10:04 GMT",
+          "keep-alive": "timeout=5",
+          "transfer-encoding": "chunked",
+          "content-type": "application/json"
+        },
+        "bodySnippet": "{\"ok\":true}"
+      },
+      "redirects": [],
+      "consoleErrors": [],
+      "preflight": {
+        "status": 204,
+        "requestMethod": "DELETE",
+        "requestHeaders": [
+          "x-api-key"
+        ],
+        "headers": {
+          "access-control-allow-methods": "GET",
+          "access-control-allow-headers": "content-type",
+          "date": "Sun, 27 Dec 2026 22:10:05 GMT",
+          "connection": "keep-alive",
+          "keep-alive": "timeout=5"
+        },
+        "servedFromCache": false
+      }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R3",
+    "validity": {
+      "version": "chromium-1248-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "cap-r4-spa-shell",
+    "description": "Real Chromium capture for R4",
+    "source": "playwright-chromium-capture",
+    "errorClass": "R4",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "http://127.0.0.1:4000/assets/app.js",
+      "request": {
+        "method": "GET",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "connection": "keep-alive",
+          "host": "127.0.0.1:53306",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/html; charset=utf-8",
+        "headers": {
+          "connection": "keep-alive",
+          "date": "Sun, 27 Dec 2026 22:10:05 GMT",
+          "keep-alive": "timeout=5",
+          "transfer-encoding": "chunked",
+          "content-type": "text/html; charset=utf-8"
+        },
+        "bodySnippet": "<!doctype html><html><body><div id=\"root\"></div></body></html>"
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R4",
+    "validity": {
+      "version": "chromium-1248-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  },
+  {
+    "id": "cap-r6-csp-block",
+    "description": "Real Chromium capture for R6",
+    "source": "playwright-chromium-capture",
+    "errorClass": "R6",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "http://127.0.0.1:4000/csp-block",
+      "request": {
+        "method": "GET",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-encoding": "gzip, deflate, br, zstd",
+          "connection": "keep-alive",
+          "host": "127.0.0.1:53306",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"HeadlessChrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "mime": "text/html; charset=utf-8",
+        "headers": {
+          "connection": "keep-alive",
+          "date": "Sun, 27 Dec 2026 22:10:05 GMT",
+          "keep-alive": "timeout=5",
+          "transfer-encoding": "chunked",
+          "content-security-policy": "script-src 'self'",
+          "content-type": "text/html; charset=utf-8"
+        },
+        "bodySnippet": "<!doctype html><html><head><script src=\"https://blocked-cdn.example.invalid/app.js\"></script></head><body>CSP</body></html>"
+      },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Loading the script 'https://blocked-cdn.example.invalid/app.js' violates the following Content Security Policy directive: \"script-src 'self'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback. The action has been blocked.",
+          "source": "http://127.0.0.1:4000/csp-block:0",
+          "cspViolation": {
+            "effectiveDirective": "script-src-elem",
+            "blockedUri": "https://blocked-cdn.example.invalid/app.js",
+            "policy": "script-src 'self'"
+          }
+        }
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R6",
+    "validity": {
+      "version": "chromium-1248-capture",
+      "validFrom": "2026-12-27",
+      "stillValidWhenOld": true
+    }
+  }
+]

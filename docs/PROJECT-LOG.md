@@ -19,7 +19,9 @@
 | 9 | `2026-12-28 03:01` | `c16a943` | **M5** | Built `@right-fix-triage/hypothesis` (weighted `h_t` state, strict 4-tool surface, opaque `sessionHandle`, version-pinned docs `<=1,050` tokens, OpenAI-compatible router, 3 hard gates on `CONFIRM`), wired optionally into daemon & UI (**61/61 tests**) |
 | 10 | `2026-12-28 03:11` | `b67bc1b` | **M5.1 Speed + Rules** | Expanded deterministic gate to **`R1`–`R9`**, added P1 evidence pre-seeding, `max_tokens: 300`, `maxTurns: 3`, `timeoutMs: 8000`, `HypothesisCache`, 57 eval scenarios, and live Ollama benchmark (**63/63 tests**) |
 | 11 | `2026-12-28 03:25` | `86f2eab` | **M6 Spec Conformance** | Made repo **Open Agentic Web MVP Profile 0.3 compliant** (Stage 1 Pass/Fail): `LICENSE` (MIT), `/agent-manifest.json`, `/right_fix_triage.network.json` (4-agent Neuro SAN graph), `/links.json`, `/runtime/runtime.js`, `/site-actions.js`, CORS-safe public GET serving, **Agentic Web Chat** + **BYOK Settings** tabs, consent-gated peer loader, and live browser verification (**65/65 tests**) |
-| 12 | `2026-12-28 03:30` | *(this commit)* | **Phase 2 / M7 (MV3 Extension)** | Synced SDLC roadmap (`M0–M8`) across `PRD`, `SOFTWARE-DESIGN.md`, and `README.md`; built unpacked **Chrome MV3 extension** (`@right-fix-triage/collector-extension`) using `chrome.debugger` CDP and reusing `@right-fix-triage/core` directly (`background.js` 24.11 kB gz, `popup.js` 1.64 kB gz, **69/69 tests**) |
+| 12 | `2026-12-28 03:30` | `c6000b0` | **Phase 2 / M7 (MV3 Extension)** | Synced SDLC roadmap (`M0–M8`) across `PRD`, `SOFTWARE-DESIGN.md`, and `README.md`; built unpacked **Chrome MV3 extension** (`@right-fix-triage/collector-extension`) using `chrome.debugger` CDP and reusing `@right-fix-triage/core` directly (`background.js` 24.11 kB gz, `popup.js` 1.64 kB gz, **69/69 tests**) |
+| 13 | `2026-12-28 03:33` | `09c40bb` | **MV3 Live Chrome Test** | Tested unpacked extension in Google Chrome for Testing (`chrome.debugger` 1.3): `SW_ERRORS: []`, secret redaction confirmed, `R1`/`R6`/`R8` + `REVERIFY_ACTIVE_TAB` (`ABSTAIN → SETTLED`), popup screenshot verified |
+| 14 | `2026-12-28 03:41` | *(this commit)* | **M7.1 QA Polish (All 4 Gaps Closed)** | Added two-snapshot staleness diff test (`staleness.test.ts`), displayed `overrideRate %` in UI header pill, added 15 real captured fixtures (`live-captures.json` — 10 live public sites + 5 Chromium faults, privacy-scanned clean), added distinct cross-origin peer test, and verified live interop with Cognizant's official 13-agent `marrow_point_harbor_tours` network (**71/71 tests**) |
 
 ---
 
@@ -133,8 +135,17 @@
   - Popup UI visually verified via screenshot (`SETTLED — R1`, `0 LLM calls (1.60 ms)`, full receipt, `Copy Eval Fixture`, collapsible redacted `Facts`).
 - **Load unpacked locally:** open `chrome://extensions` → Developer mode → **Load unpacked** → select `packages/collector-extension/dist`.
 
+### 13. M7.1 — Final QA Polish (All 4 Gaps Closed)
+1. **Two-snapshot staleness diff test (PRD §9.4):** added `packages/eval/test/staleness.test.ts` verifying Snapshot B drops an expired/superseded OAuth OOB doc (`validUntil` expired) that Snapshot A returned, without regressing older-but-still-valid `RFC 6749 §3.1.2.3` (2012).
+2. **`overrideRate %` in UI header:** updated `packages/ui/src/App.tsx` pill to show `Overrides: N (X%)`.
+3. **Cross-origin peer interoperability:**
+   - Added a distinct second-origin daemon peer test in `packages/daemon/test/spec-conformance.test.ts` verifying consent + zero `Authorization` header leakage.
+   - **Live external test:** `packages/ui/public/runtime/runtime.js` `loadPeerNetwork()` fetched, consented, validated, and loaded **Cognizant's official 13-agent `marrow_point_harbor_tours` network** directly from `raw.githubusercontent.com` (`ok: true`, `agentCount: 13`, `frontAgent: "harbor_tours_assistant"`).
+4. **Real captured fixtures slice:** captured **10 live public sites + 5 real Chromium fault fixtures** via `PlaywrightFactsCollector` into `packages/eval/fixtures/live-captures.json` (privacy scan clean), evaluated by `packages/eval/test/live-captures.test.ts` (`0%` quiet-window FP, `100%` accuracy & evidence closure, `pass^3: 100%`).
+- **Verified:** All **7 workspaces** built & typechecked cleanly; **71/71 tests passed**.
+
 ## Caveats & Known Limits
-- M4 metrics use curated synthetic fixtures validating the gate, safety, and receipt contract; real-world `gateHitRate` and `humanOverrideRate` must be tracked in live sessions via the UI.
+- `packages/daemon` uses `JsonRunStore` (atomic JSON, allowed by Tech-Stack) rather than `better-sqlite3`, and `packages/hypothesis` uses `PinnedSnapshotRetriever` (`<=1,050` tokens, allowed by Tech-Stack) rather than live Context7 MCP.
 - Hackathon submission checklist (`M8`) remaining before **Jan 11, 2027 (9:30 PM IST)**: public HTTPS deployment (Docker container on Railway/Render/Fly.io or static host), screenshots, English description, and YouTube demo video (< 2 min, real voice).
 
 ### 11. M6 — Open Agentic Web MVP Spec Conformance (Stage 1 Pass/Fail)

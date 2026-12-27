@@ -213,6 +213,10 @@ export function App() {
     metrics && metrics.total > 0
       ? `${Math.round(metrics.gateHitRate * 100)}%`
       : "0%";
+  const overridePct =
+    metrics && metrics.total > 0
+      ? `${Math.round(metrics.overrideRate * 100)}%`
+      : "0%";
 
   return (
     <div className="app">
@@ -233,7 +237,7 @@ export function App() {
             Median Gate: {(metrics?.medianGateLatencyMs ?? 0).toFixed(2)} ms
           </span>
           <span className="pill">
-            Overrides: {metrics?.overrideCount ?? 0}
+            Overrides: {metrics?.overrideCount ?? 0} ({overridePct})
           </span>
         </div>
       </header>

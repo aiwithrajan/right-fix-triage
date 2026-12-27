@@ -143,17 +143,31 @@ describe("Open Agentic Web MVP Spec Conformance (Stage 1 Pass/Fail)", () => {
     expect(denied.denied).toBe(true);
     expect(peerFetched).toBe(false);
 
-    // Peer consent approved fetches WITHOUT Authorization header or credentials
-    let sawAuthHeader: string | null = null;
-    await rt.loadPeerNetwork({
-      peerNetworkUrl: `${daemon.url}/right_fix_triage`,
-      fetchImpl: async (url, init) => {
-        const hdrs = new Headers(init?.headers);
-        sawAuthHeader = hdrs.get("authorization");
-        return fetch(url, init);
-      },
-      onConsent: async () => true
+    // Peer consent approved fetches across a DISTINCT second origin WITHOUT Authorization header
+    const peerDaemon = await createDaemon({
+      host: "127.0.0.1",
+      port: 0,
+      storePath: path.join(tmpDir, "peer-runs.json"),
+      staticDir: uiPublicDir
     });
-    expect(sawAuthHeader).toBeNull();
+    try {
+      let sawAuthHeader: string | null = null;
+      let sawOrigin = "";
+      const crossOriginRes = await rt.loadPeerNetwork({
+        peerNetworkUrl: `${peerDaemon.url}/right_fix_triage`,
+        fetchImpl: async (url, init) => {
+          const hdrs = new Headers(init?.headers);
+          sawAuthHeader = hdrs.get("authorization");
+          sawOrigin = new URL(String(url)).origin;
+          return fetch(url, init);
+        },
+        onConsent: async (origin) => origin === new URL(peerDaemon.url).origin
+      });
+      expect(crossOriginRes.ok).toBe(true);
+      expect(sawOrigin).not.toBe(new URL(daemon.url).origin);
+      expect(sawAuthHeader).toBeNull();
+    } finally {
+      await peerDaemon.close();
+    }
   });
 });

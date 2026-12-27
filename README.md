@@ -65,7 +65,7 @@ Published directly from `/` with CORS enabled for non-credentialed GET (MVP Spec
 
 ## Status
 
-**v2 / Phase 2 (`M0–M7` complete — 69/69 tests across 7 workspaces)**:
+**v2.1 (`M0–M7.1` complete — 71/71 tests across 7 workspaces)**:
 - `@right-fix-triage/core` — Zod schemas, CORS/CSP hard guards, **`R1`–`R9`** pure rule engine (`R3` before `R1`), quiet-window guard, stratified metrics (28/28 tests).
 - `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/cookie-value redaction, attribute-only cookie parsing, legacy & modern Chromium CSP parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking, replay verifier (`R1`–`R9`, browser console replay for `R6`/`R7`/`R9`, live safety checks & demotion), `runTriageOnce`, 10-site smoke check, M2 demo (21/21 tests).
 - `@right-fix-triage/collector-extension` — **Chrome MV3 extension** (`chrome.debugger` / CDP) reusing `@right-fix-triage/core` directly for inspecting real authenticated tabs & `localhost` (4/4 tests; load unpacked from `packages/collector-extension/dist`).
