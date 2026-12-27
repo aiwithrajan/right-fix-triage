@@ -49,13 +49,18 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 
 ## Status
 
-**M0 complete** (`@right-fix-triage/core`: Zod schemas + JSON Schema export, CORS/CSP structural safety guards, `R1`–`R6` pure rule engine + quiet-window guard, stratified metrics helpers, 28 passing Vitest unit & snapshot tests). Next: **M1** — Playwright (CDP) facts collector.
+**M0 & M1 complete**:
+- `@right-fix-triage/core` — Zod schemas + JSON Schema export, CORS/CSP structural safety guards, `R1`–`R6` pure rule engine (`R3` evaluated before `R1` so preflight failures aren't shadowed), quiet-window guard, stratified metrics helpers (28 passing Vitest unit & snapshot tests).
+- `@right-fix-triage/collector-playwright` — Playwright/CDP facts collector, secret/header/URL redaction, legacy & modern Chromium CSP console parser, `OPTIONS` preflight probe, redirect-hop `ACAO` tracking (15 passing unit & Chromium integration tests; smoke run verified **10/10 live sites with 0 false positives and 0 LLM calls**, gate latency 0.51–4.93 ms).
 
-## Quick Start (M0)
+Next: **M2** — Replay verifier + verification receipt (`SETTLED` → `ABSTAIN` demotion on failed live replay).
+
+## Quick Start
 
 ```bash
 npm install
 npm run typecheck
 npm run build
 npm test
+npm run smoke -w @right-fix-triage/collector-playwright
 ```

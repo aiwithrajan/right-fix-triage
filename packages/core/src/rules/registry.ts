@@ -24,9 +24,9 @@ export {
 };
 
 export const DEFAULT_RULES: readonly GateRule[] = [
+  r3Preflight,
   r1CorsMissing,
   r2RedirectUri,
-  r3Preflight,
   r4SpaShell404,
   r5MissingEnv,
   r6CspBlock
