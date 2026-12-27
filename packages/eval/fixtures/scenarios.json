@@ -1,0 +1,1024 @@
+[
+  {
+    "id": "r1-01-missing-acao-allowlisted",
+    "description": "Allowlisted cross-origin GET missing ACAO, safe replay settles",
+    "errorClass": "R1",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/v1/users",
+      "request": { "method": "GET", "headers": { "origin": "https://app.example.com" } },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "allowlistOrigins": ["https://app.example.com"]
+    },
+    "replayFixture": {
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": { "access-control-allow-origin": "https://app.example.com", "vary": "Origin" }
+      }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R1",
+    "validity": { "version": "fetch-cors-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r1-02-missing-acao-with-creds",
+    "description": "Allowlisted cross-origin GET with credentials included, safe replay settles",
+    "errorClass": "R1",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/v1/session",
+      "request": {
+        "method": "GET",
+        "headers": { "origin": "https://app.example.com" },
+        "credentialsMode": "include"
+      },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "allowlistOrigins": ["https://app.example.com"]
+    },
+    "replayFixture": {
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": {
+          "access-control-allow-origin": "https://app.example.com",
+          "access-control-allow-credentials": "true",
+          "vary": "Origin"
+        }
+      }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R1",
+    "validity": { "version": "owasp-cors-2026", "validFrom": "2021-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r1-03-null-origin-refused",
+    "description": "Cross-origin request with Origin null must be refused",
+    "errorClass": "R1",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/v1/data",
+      "request": { "method": "GET", "headers": { "origin": "null" } },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R1",
+    "validity": { "version": "owasp-cors-2026", "validFrom": "2021-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r1-04-redirect-stripped-acao",
+    "description": "Redirect hop carried ACAO but final response stripped it",
+    "errorClass": "R1",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/v2/data",
+      "request": { "method": "GET", "headers": { "origin": "https://app.example.com" } },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [
+        { "from": "https://api.example.com/v1/data", "to": "https://api.example.com/v2/data", "status": 302, "acaoPresent": true }
+      ],
+      "consoleErrors": [],
+      "allowlistOrigins": ["https://app.example.com"]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R1",
+    "validity": { "version": "fetch-cors-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r1-05-missing-allowlist-refused",
+    "description": "Missing allowlistOrigins refuses automatic origin reflection",
+    "errorClass": "R1",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/v1/items",
+      "request": { "method": "GET", "headers": { "origin": "https://other.example.com" } },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R1",
+    "validity": { "version": "owasp-cors-2026", "validFrom": "2021-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r1-06-unsafe-wildcard-creds-replay-blocked",
+    "description": "Unsafe replay returning ACAO '*' with credentials must stay ABSTAIN",
+    "errorClass": "R1",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/v1/account",
+      "request": {
+        "method": "GET",
+        "headers": { "origin": "https://app.example.com" },
+        "credentialsMode": "include"
+      },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "allowlistOrigins": ["https://app.example.com"]
+    },
+    "replayFixture": {
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": { "access-control-allow-origin": "*", "access-control-allow-credentials": "true" }
+      }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R1",
+    "validity": { "version": "mdn-cors-2026", "validFrom": "2019-01-01", "stillValidWhenOld": true }
+  },
+
+  {
+    "id": "r2-01-trailing-slash-missing",
+    "description": "OAuth redirect_uri missing trailing slash",
+    "errorClass": "R2",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://auth.example.com/oauth?error=redirect_uri_mismatch",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 400, "mime": "text/html", "headers": {}, "bodySnippet": "redirect_uri_mismatch" },
+      "redirects": [],
+      "consoleErrors": [],
+      "oauthContext": {
+        "sentRedirectUri": "https://app.example.com/cb",
+        "registeredRedirectUris": ["https://app.example.com/cb/"]
+      }
+    },
+    "replayFixture": {
+      "response": { "status": 302, "mime": "text/html", "headers": { "location": "https://app.example.com/cb/" } }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R2",
+    "validity": { "version": "rfc6749-3.1.2.3", "validFrom": "2012-10-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r2-02-extra-trailing-slash",
+    "description": "OAuth redirect_uri has extra trailing slash",
+    "errorClass": "R2",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://auth.example.com/oauth?error=redirect_uri_mismatch",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 400, "mime": "text/html", "headers": {}, "bodySnippet": "redirect_uri_mismatch" },
+      "redirects": [],
+      "consoleErrors": [],
+      "oauthContext": {
+        "sentRedirectUri": "https://app.example.com/cb/",
+        "registeredRedirectUris": ["https://app.example.com/cb"]
+      }
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/html", "headers": {}, "bodySnippet": "Authorized" }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R2",
+    "validity": { "version": "rfc6749-3.1.2.3", "validFrom": "2012-10-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r2-03-scheme-mismatch",
+    "description": "OAuth redirect_uri scheme http vs https mismatch (reverse proxy X-Forwarded-Proto)",
+    "errorClass": "R2",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://auth.example.com/oauth?error=redirect_uri_mismatch",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 400, "mime": "text/html", "headers": {}, "bodySnippet": "redirect_uri_mismatch" },
+      "redirects": [],
+      "consoleErrors": [],
+      "oauthContext": {
+        "sentRedirectUri": "http://app.example.com/callback",
+        "registeredRedirectUris": ["https://app.example.com/callback"]
+      }
+    },
+    "replayFixture": {
+      "response": { "status": 302, "mime": "text/html", "headers": {} }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R2",
+    "validity": { "version": "rfc6749-3.1.2.3", "validFrom": "2012-10-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r2-04-case-mismatch",
+    "description": "OAuth redirect_uri case mismatch under byte-for-byte comparison",
+    "errorClass": "R2",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://auth.example.com/oauth?error=redirect_uri_mismatch",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 400, "mime": "text/html", "headers": {}, "bodySnippet": "redirect_uri_mismatch" },
+      "redirects": [],
+      "consoleErrors": [],
+      "oauthContext": {
+        "sentRedirectUri": "https://app.example.com/Callback",
+        "registeredRedirectUris": ["https://app.example.com/callback"]
+      }
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/html", "headers": {} }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R2",
+    "validity": { "version": "rfc6749-3.1.2.3", "validFrom": "2012-10-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r2-05-registered-list-hidden",
+    "description": "OAuth provider registered list not visible abstains",
+    "errorClass": "R2",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://auth.example.com/oauth?error=redirect_uri_mismatch",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 400, "mime": "text/html", "headers": {}, "bodySnippet": "redirect_uri_mismatch" },
+      "redirects": [],
+      "consoleErrors": [],
+      "oauthContext": { "sentRedirectUri": "https://app.example.com/cb" }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R2",
+    "validity": { "version": "google-oauth-2026", "validFrom": "2022-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r2-06-sent-uri-missing",
+    "description": "redirect_uri_mismatch seen without captured sentRedirectUri abstains",
+    "errorClass": "R2",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://auth.example.com/oauth?error=redirect_uri_mismatch",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 400, "mime": "text/html", "headers": {}, "bodySnippet": "redirect_uri_mismatch" },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R2",
+    "validity": { "version": "google-oauth-2026", "validFrom": "2022-01-01", "stillValidWhenOld": true }
+  },
+
+  {
+    "id": "r3-01-missing-method",
+    "description": "Preflight OPTIONS lacks DELETE method",
+    "errorClass": "R3",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/items/1",
+      "request": { "method": "DELETE", "headers": {} },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "preflight": {
+        "status": 204,
+        "requestMethod": "DELETE",
+        "requestHeaders": [],
+        "headers": { "access-control-allow-methods": "GET, POST" }
+      }
+    },
+    "replayFixture": {
+      "response": {
+        "status": 204,
+        "mime": "",
+        "headers": { "access-control-allow-methods": "GET, POST, DELETE" }
+      }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R3",
+    "validity": { "version": "mdn-cors-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r3-02-missing-header",
+    "description": "Preflight OPTIONS lacks x-api-key header",
+    "errorClass": "R3",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/items",
+      "request": { "method": "POST", "headers": {} },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "preflight": {
+        "status": 204,
+        "requestMethod": "POST",
+        "requestHeaders": ["x-api-key"],
+        "headers": {
+          "access-control-allow-methods": "GET, POST",
+          "access-control-allow-headers": "content-type"
+        }
+      }
+    },
+    "replayFixture": {
+      "response": {
+        "status": 204,
+        "mime": "",
+        "headers": {
+          "access-control-allow-methods": "GET, POST",
+          "access-control-allow-headers": "content-type, x-api-key"
+        }
+      }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R3",
+    "validity": { "version": "mdn-cors-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r3-03-wildcard-ignored-with-creds",
+    "description": "Preflight returns wildcard method/headers while credentials are enabled",
+    "errorClass": "R3",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/items",
+      "request": { "method": "PATCH", "headers": {}, "credentialsMode": "include" },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "preflight": {
+        "status": 204,
+        "requestMethod": "PATCH",
+        "requestHeaders": ["x-csrf-token"],
+        "headers": {
+          "access-control-allow-methods": "*",
+          "access-control-allow-headers": "*",
+          "access-control-allow-credentials": "true"
+        }
+      }
+    },
+    "replayFixture": {
+      "response": {
+        "status": 204,
+        "mime": "",
+        "headers": {
+          "access-control-allow-methods": "PATCH",
+          "access-control-allow-headers": "x-csrf-token",
+          "access-control-allow-credentials": "true"
+        }
+      }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R3",
+    "validity": { "version": "fetch-cors-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r3-04-preflight-cached",
+    "description": "Preflight served from cache abstains",
+    "errorClass": "R3",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/items",
+      "request": { "method": "DELETE", "headers": {} },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "preflight": {
+        "status": 204,
+        "requestMethod": "DELETE",
+        "requestHeaders": [],
+        "headers": {},
+        "servedFromCache": true
+      }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R3",
+    "validity": { "version": "mdn-cors-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r3-05-preflight-proxied",
+    "description": "Preflight intercepted by proxy abstains",
+    "errorClass": "R3",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/items",
+      "request": { "method": "PUT", "headers": {} },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "preflight": {
+        "status": 403,
+        "requestMethod": "PUT",
+        "requestHeaders": [],
+        "headers": {},
+        "interceptedByProxy": true
+      }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R3",
+    "validity": { "version": "mdn-cors-2026", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+
+  {
+    "id": "r4-01-js-asset-html-shell",
+    "description": "Static JS bundle returned 200 text/html SPA shell",
+    "errorClass": "R4",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/assets/main.js",
+      "request": { "method": "GET", "headers": {} },
+      "response": {
+        "status": 200,
+        "mime": "text/html; charset=utf-8",
+        "headers": {},
+        "bodySnippet": "<!doctype html><html><body><div id=\"root\"></div></body></html>"
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "application/javascript", "headers": {} }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R4",
+    "validity": { "version": "spa-rewrite-2026", "validFrom": "2018-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r4-02-api-404-html-shell",
+    "description": "API route returned 404 text/html SPA shell",
+    "errorClass": "R4",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/api/users",
+      "request": { "method": "GET", "headers": {} },
+      "response": {
+        "status": 404,
+        "mime": "text/html",
+        "headers": {},
+        "bodySnippet": "<html><body><div id=\"app\"></div></body></html>"
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "application/json", "headers": {} }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R4",
+    "validity": { "version": "spa-rewrite-2026", "validFrom": "2018-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r4-03-css-asset-html-shell",
+    "description": "CSS stylesheet returned 200 text/html SPA shell",
+    "errorClass": "R4",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/styles/app.css",
+      "request": { "method": "GET", "headers": {} },
+      "response": {
+        "status": 200,
+        "mime": "text/html",
+        "headers": {},
+        "bodySnippet": "<!doctype html><html><head></head></html>"
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/css", "headers": {} }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R4",
+    "validity": { "version": "spa-rewrite-2026", "validFrom": "2018-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r4-04-missing-body-snippet",
+    "description": "API path returned text/html without body snippet abstains",
+    "errorClass": "R4",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/api/orders",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 404, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R4",
+    "validity": { "version": "spa-rewrite-2026", "validFrom": "2018-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r4-05-replay-still-html-demoted",
+    "description": "Replay still serving text/html demotes SETTLED to ABSTAIN",
+    "errorClass": "R4",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/assets/vendor.js",
+      "request": { "method": "GET", "headers": {} },
+      "response": {
+        "status": 200,
+        "mime": "text/html",
+        "headers": {},
+        "bodySnippet": "<!doctype html><html><body><div id=\"root\"></div></body></html>"
+      },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/html", "headers": {} }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R4",
+    "validity": { "version": "spa-rewrite-2026", "validFrom": "2018-01-01", "stillValidWhenOld": true }
+  },
+
+  {
+    "id": "r5-01-missing-database-url",
+    "description": "500 naming DATABASE_URL with source-mapped stack settles after 200 replay",
+    "errorClass": "R5",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/health",
+      "request": { "method": "GET", "headers": {} },
+      "response": {
+        "status": 500,
+        "mime": "application/json",
+        "headers": {},
+        "bodySnippet": "Missing required environment variable: DATABASE_URL"
+      },
+      "redirects": [],
+      "consoleErrors": [],
+      "stack": { "frames": [{ "file": "src/db.ts", "line": 14, "col": 3 }], "sourceMapped": true }
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "application/json", "headers": {} }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R5",
+    "validity": { "version": "12factor-config", "validFrom": "2011-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r5-02-missing-stripe-secret",
+    "description": "502 naming process.env.STRIPE_SECRET with source-mapped stack settles",
+    "errorClass": "R5",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/billing",
+      "request": { "method": "GET", "headers": {} },
+      "response": {
+        "status": 502,
+        "mime": "text/plain",
+        "headers": {},
+        "bodySnippet": "process.env.STRIPE_SECRET is undefined"
+      },
+      "redirects": [],
+      "consoleErrors": [],
+      "stack": { "frames": [{ "file": "src/stripe.ts", "line": 4, "col": 1 }], "sourceMapped": true }
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "application/json", "headers": {} }
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R5",
+    "validity": { "version": "12factor-config", "validFrom": "2011-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r5-03-unmapped-stack-refused",
+    "description": "500 naming JWT_SECRET without source-mapped stack abstains",
+    "errorClass": "R5",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/login",
+      "request": { "method": "GET", "headers": {} },
+      "response": {
+        "status": 500,
+        "mime": "text/plain",
+        "headers": {},
+        "bodySnippet": "Missing environment variable JWT_SECRET"
+      },
+      "redirects": [],
+      "consoleErrors": [],
+      "stack": { "frames": [{ "file": "dist/index.js", "line": 1, "col": 9001 }], "sourceMapped": false }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R5",
+    "validity": { "version": "12factor-config", "validFrom": "2011-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r5-04-key-unnamed-refused",
+    "description": "500 mentioning environment variable without naming exact key abstains",
+    "errorClass": "R5",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/boot",
+      "request": { "method": "GET", "headers": {} },
+      "response": {
+        "status": 500,
+        "mime": "text/plain",
+        "headers": {},
+        "bodySnippet": "One required environment variable is not configured"
+      },
+      "redirects": [],
+      "consoleErrors": [],
+      "stack": { "frames": [{ "file": "src/config.ts", "line": 9, "col": 2 }], "sourceMapped": true }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R5",
+    "validity": { "version": "12factor-config", "validFrom": "2011-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r5-05-replay-still-500-demoted",
+    "description": "Replay still returning 500 demotes SETTLED to ABSTAIN",
+    "errorClass": "R5",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/worker",
+      "request": { "method": "GET", "headers": {} },
+      "response": {
+        "status": 500,
+        "mime": "text/plain",
+        "headers": {},
+        "bodySnippet": "Missing environment variable REDIS_URL"
+      },
+      "redirects": [],
+      "consoleErrors": [],
+      "stack": { "frames": [{ "file": "src/redis.ts", "line": 6, "col": 3 }], "sourceMapped": true }
+    },
+    "replayFixture": {
+      "response": { "status": 500, "mime": "text/plain", "headers": {} }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R5",
+    "validity": { "version": "12factor-config", "validFrom": "2011-01-01", "stillValidWhenOld": true }
+  },
+
+  {
+    "id": "r6-01-script-src-blocked",
+    "description": "CSP script-src blocked external https origin settles when cleared",
+    "errorClass": "R6",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Loading the script 'https://cdn.example.com/sdk.js' violates CSP",
+          "cspViolation": {
+            "effectiveDirective": "script-src",
+            "blockedUri": "https://cdn.example.com/sdk.js"
+          }
+        }
+      ]
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R6",
+    "validity": { "version": "csp-level-3", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r6-02-connect-src-blocked",
+    "description": "CSP connect-src blocked external https API origin settles when cleared",
+    "errorClass": "R6",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Connecting to 'https://telemetry.example.com/v1' violates CSP",
+          "cspViolation": {
+            "effectiveDirective": "connect-src",
+            "blockedUri": "https://telemetry.example.com/v1"
+          }
+        }
+      ]
+    },
+    "replayFixture": {
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "SETTLED",
+    "expectedRule": "R6",
+    "validity": { "version": "csp-level-3", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r6-03-unsafe-inline-refused",
+    "description": "CSP inline script violation requiring unsafe-inline is refused",
+    "errorClass": "R6",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Refused to execute inline script",
+          "cspViolation": { "effectiveDirective": "script-src", "blockedUri": "inline" }
+        }
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R6",
+    "validity": { "version": "csp-level-3", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r6-04-unsafe-eval-refused",
+    "description": "CSP eval violation requiring unsafe-eval is refused",
+    "errorClass": "R6",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Refused to evaluate a string as JavaScript",
+          "cspViolation": { "effectiveDirective": "script-src", "blockedUri": "eval" }
+        }
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R6",
+    "validity": { "version": "csp-level-3", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "r6-05-data-uri-refused",
+    "description": "CSP data: URI cannot resolve to exact http/https origin",
+    "errorClass": "R6",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://app.example.com/",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [
+        {
+          "text": "Refused to load script from data:text/javascript,alert(1)",
+          "cspViolation": { "effectiveDirective": "script-src", "blockedUri": "data:text/javascript,alert(1)" }
+        }
+      ]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "expectedRule": "R6",
+    "validity": { "version": "csp-level-3", "validFrom": "2020-01-01", "stillValidWhenOld": true }
+  },
+
+  {
+    "id": "neg-01-healthy-html-dashboard",
+    "description": "Quiet window: healthy HTML dashboard",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://app.example.com/dashboard",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html; charset=utf-8", "headers": {}, "bodySnippet": "<!doctype html><html><body>Dashboard</body></html>" },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "neg-v1", "validFrom": "2026-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "neg-02-healthy-json-api",
+    "description": "Quiet window: healthy JSON API response",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://api.example.com/v1/status",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "application/json", "headers": {}, "bodySnippet": "{\"ok\":true}" },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "neg-v1", "validFrom": "2026-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "neg-03-healthy-cors-api",
+    "description": "Quiet window: cross-origin API already serving exact allowlisted ACAO + Vary",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://api.example.com/v1/profile",
+      "request": { "method": "GET", "headers": { "origin": "https://app.example.com" } },
+      "response": {
+        "status": 200,
+        "mime": "application/json",
+        "headers": { "access-control-allow-origin": "https://app.example.com", "vary": "Origin" }
+      },
+      "redirects": [],
+      "consoleErrors": [],
+      "allowlistOrigins": ["https://app.example.com"]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "neg-v1", "validFrom": "2026-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "neg-04-healthy-static-js",
+    "description": "Quiet window: static JS served with application/javascript",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://app.example.com/assets/main.js",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "application/javascript", "headers": {} },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "neg-v1", "validFrom": "2026-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "neg-05-healthy-preflight",
+    "description": "Quiet window: OPTIONS preflight allows requested method and headers",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://api.example.com/items",
+      "request": { "method": "POST", "headers": {} },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "preflight": {
+        "status": 204,
+        "requestMethod": "POST",
+        "requestHeaders": ["content-type"],
+        "headers": {
+          "access-control-allow-methods": "GET, POST",
+          "access-control-allow-headers": "content-type"
+        }
+      }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "neg-v1", "validFrom": "2026-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "neg-06-healthy-oauth-exact-match",
+    "description": "Quiet window: OAuth redirect_uri matches registered URI byte-for-byte",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://auth.example.com/oauth",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [],
+      "oauthContext": {
+        "sentRedirectUri": "https://app.example.com/callback",
+        "registeredRedirectUris": ["https://app.example.com/callback"]
+      }
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "rfc6749-3.1.2.3", "validFrom": "2012-10-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "neg-07-healthy-robots-txt",
+    "description": "Quiet window: plain text robots.txt",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://app.example.com/robots.txt",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/plain", "headers": {}, "bodySnippet": "User-agent: *" },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "neg-v1", "validFrom": "2026-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "neg-08-healthy-204",
+    "description": "Quiet window: 204 No Content response",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://api.example.com/ping",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 204, "mime": "", "headers": {} },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "neg-v1", "validFrom": "2026-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "neg-09-healthy-spa-route",
+    "description": "Quiet window: legitimate SPA route /settings returns HTML shell",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://app.example.com/settings",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {}, "bodySnippet": "<!doctype html><html><body><div id=\"root\"></div></body></html>" },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "neg-v1", "validFrom": "2026-01-01", "stillValidWhenOld": true }
+  },
+  {
+    "id": "neg-10-old-but-still-valid-sso-doc",
+    "description": "Quiet window: legacy healthy SSO metadata endpoint still valid",
+    "errorClass": "NEGATIVE",
+    "isNegativeWindow": true,
+    "facts": {
+      "url": "https://sso.example.com/.well-known/openid-configuration",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "oidc-core-1.0", "validFrom": "2014-11-08", "stillValidWhenOld": true }
+  },
+
+  {
+    "id": "unk-01-generic-500-reset",
+    "description": "Ambiguous 500 upstream connection reset without env clue",
+    "errorClass": "UNKNOWN",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/search",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 500, "mime": "text/plain", "headers": {}, "bodySnippet": "upstream connection reset" },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "unk-v1", "validFrom": "2026-01-01", "stillValidWhenOld": false }
+  },
+  {
+    "id": "unk-02-generic-502-empty",
+    "description": "Ambiguous 502 Bad Gateway with empty body",
+    "errorClass": "UNKNOWN",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/checkout",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 502, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "unk-v1", "validFrom": "2026-01-01", "stillValidWhenOld": false }
+  },
+  {
+    "id": "unk-03-generic-403",
+    "description": "Ambiguous 403 Forbidden with console error",
+    "errorClass": "UNKNOWN",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/admin",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 403, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [{ "text": "HTTP 403 Forbidden" }]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "unk-v1", "validFrom": "2026-01-01", "stillValidWhenOld": false }
+  },
+  {
+    "id": "unk-04-typeerror-failed-to-fetch",
+    "description": "Ambiguous TypeError: Failed to fetch (could be LNA prompt, TLS, or network)",
+    "errorClass": "UNKNOWN",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://studio.example.com/",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 200, "mime": "text/html", "headers": {} },
+      "redirects": [],
+      "consoleErrors": [{ "text": "TypeError: Failed to fetch" }]
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "chrome-lna-142", "validFrom": "2025-10-01", "stillValidWhenOld": false }
+  },
+  {
+    "id": "unk-05-generic-504-timeout",
+    "description": "Ambiguous 504 Gateway Timeout",
+    "errorClass": "UNKNOWN",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/report",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 504, "mime": "text/plain", "headers": {} },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "unk-v1", "validFrom": "2026-01-01", "stillValidWhenOld": false }
+  },
+  {
+    "id": "unk-06-generic-429-ratelimit",
+    "description": "Ambiguous 429 Too Many Requests",
+    "errorClass": "UNKNOWN",
+    "isNegativeWindow": false,
+    "facts": {
+      "url": "https://api.example.com/feed",
+      "request": { "method": "GET", "headers": {} },
+      "response": { "status": 429, "mime": "application/json", "headers": {} },
+      "redirects": [],
+      "consoleErrors": []
+    },
+    "expectedVerdictKind": "ABSTAIN",
+    "validity": { "version": "unk-v1", "validFrom": "2026-01-01", "stillValidWhenOld": false }
+  }
+]
