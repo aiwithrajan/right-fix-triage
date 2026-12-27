@@ -124,11 +124,17 @@
   - `public/popup.html` + `public/popup.css` + `src/popup.ts` (compact 390px popup with optional CORS/OAuth probe fields, verdict badge, `0 LLM calls` latency pill, `Missing observation`, safety violations, receipt, **Re-verify Tab**, **Copy Eval Fixture**, and redacted `Facts` JSON)
   - `test/cdp-adapter.test.ts` (4 tests covering `R1` redirect stripping, `R6` CSP, `R8` cookie redaction + attribute matching, `R9` LNA, and healthy quiet window)
 - **Verified:** Built cleanly with Vite (`popup.js` `1.64 kB` gz, `background.js` `24.11 kB` gz) across all **7 workspaces**; **69/69 tests passed**.
+- **Real Chrome MV3 verification (Google Chrome for Testing, `--headless=new --load-extension=packages/collector-extension/dist`):**
+  - Service worker loaded cleanly (`SW_ERRORS: []`), least-privilege `activeTab` prevented reading URLs on inactive tabs.
+  - `/healthy` → `ABSTAIN` (`modelInvoked: false`, `2.0 ms`, zero false positives even with a missing favicon console error).
+  - `/csp-fail` → `ABSTAIN (R6)` proposing exact source `https://blocked-cdn.example.invalid` on `script-src-elem` (`0.7 ms`).
+  - `/cookie-fail` (`Set-Cookie: sid=SECRET_VALUE_999; SameSite=None; HttpOnly` on HTTP) → `ABSTAIN (R8)` refusing `Secure` over plain HTTP, `cookieAttributes` captured cleanly, `leakedSecret: false` (`0.4 ms`).
+  - `/cors-toggle` (broken → fixed) → `ABSTAIN (R1)` (`1.6 ms`) → `REVERIFY_ACTIVE_TAB` → **`SETTLED — R1`** (`receipt.passed: true`, `safetyCheckPassed: true`).
+  - Popup UI visually verified via screenshot (`SETTLED — R1`, `0 LLM calls (1.60 ms)`, full receipt, `Copy Eval Fixture`, collapsible redacted `Facts`).
 - **Load unpacked locally:** open `chrome://extensions` → Developer mode → **Load unpacked** → select `packages/collector-extension/dist`.
 
 ## Caveats & Known Limits
 - M4 metrics use curated synthetic fixtures validating the gate, safety, and receipt contract; real-world `gateHitRate` and `humanOverrideRate` must be tracked in live sessions via the UI.
-- Real Chrome `chrome://extensions` interactive smoke click against a live authenticated tab is a manual step when loading unpacked locally.
 - Hackathon submission checklist (`M8`) remaining before **Jan 11, 2027 (9:30 PM IST)**: public HTTPS deployment (Docker container on Railway/Render/Fly.io or static host), screenshots, English description, and YouTube demo video (< 2 min, real voice).
 
 ### 11. M6 — Open Agentic Web MVP Spec Conformance (Stage 1 Pass/Fail)
