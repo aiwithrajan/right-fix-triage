@@ -1,0 +1,197 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Gate Engine — R1 through R6 > R1: matches allowlisted cross-origin request missing ACAO and verifies replay 1`] = `
+{
+  "candidate": {
+    "headers": {
+      "access-control-allow-credentials": "true",
+      "access-control-allow-origin": "https://app.example.com",
+      "vary": "Origin",
+    },
+    "summary": "Add 'Access-Control-Allow-Origin: https://app.example.com', 'Vary: Origin', and 'Access-Control-Allow-Credentials: true' ONLY after verifying exact allowlist membership.",
+  },
+  "citations": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors/CORSMissingAllowOrigin",
+    "https://cheatsheetseries.owasp.org/cheatsheets/CORS_Security_Cheat_Sheet.html",
+  ],
+  "evidence": [
+    "crossOrigin: https://app.example.com -> https://api.example.com",
+    "response.headers.access-control-allow-origin=(absent)",
+    "allowlistMatched: https://app.example.com",
+  ],
+  "fix": "Add 'Access-Control-Allow-Origin: https://app.example.com', 'Vary: Origin', and 'Access-Control-Allow-Credentials: true' ONLY after verifying exact allowlist membership.",
+  "modelInvoked": false,
+  "outcome": "MATCHED",
+  "rule": "R1",
+  "verificationPlan": {
+    "assertionDescription": "Access-Control-Allow-Origin === https://app.example.com, Vary includes Origin, and no '*' with credentials",
+    "evaluate": [Function],
+    "request": {
+      "headers": {
+        "origin": "https://app.example.com",
+      },
+      "method": "GET",
+      "url": "https://api.example.com/v1/profile",
+    },
+    "rule": "R1",
+  },
+}
+`;
+
+exports[`Gate Engine — R1 through R6 > R2: detects trailing-slash mismatch byte-for-byte and abstains when registered list is hidden 1`] = `
+{
+  "candidate": {
+    "summary": "Register the exact string 'https://app.example.com/callback/' at the OAuth provider (matching scheme, case, and trailing slash byte-for-byte), or update the client to send one of the registered URIs. Extra trailing slash (sent 'https://app.example.com/callback/', registered 'https://app.example.com/callback').",
+  },
+  "citations": [
+    "https://www.rfc-editor.org/info/rfc6749/",
+    "https://developers.google.com/identity/protocols/oauth2/web-server",
+  ],
+  "evidence": [
+    "sentRedirectUri=https://app.example.com/callback/",
+    "registeredCount=1",
+    "Extra trailing slash (sent 'https://app.example.com/callback/', registered 'https://app.example.com/callback').",
+  ],
+  "fix": "Register the exact string 'https://app.example.com/callback/' at the OAuth provider (matching scheme, case, and trailing slash byte-for-byte), or update the client to send one of the registered URIs. Extra trailing slash (sent 'https://app.example.com/callback/', registered 'https://app.example.com/callback').",
+  "modelInvoked": false,
+  "outcome": "MATCHED",
+  "rule": "R2",
+  "verificationPlan": {
+    "assertionDescription": "Authorization request no longer returns redirect_uri_mismatch",
+    "evaluate": [Function],
+    "request": {
+      "headers": {},
+      "method": "GET",
+      "url": "https://accounts.example.com/oauth?error=redirect_uri_mismatch",
+    },
+    "rule": "R2",
+  },
+}
+`;
+
+exports[`Gate Engine — R1 through R6 > R3: matches missing preflight method/header and refuses when cached or proxied 1`] = `
+{
+  "candidate": {
+    "summary": "Add 'DELETE' to Access-Control-Allow-Methods; Add 'x-api-key' to Access-Control-Allow-Headers.",
+  },
+  "citations": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+  ],
+  "evidence": [
+    "preflight.status=204",
+    "methodAllowed=false (DELETE)",
+    "missingHeaders=[x-api-key]",
+  ],
+  "fix": "Add 'DELETE' to Access-Control-Allow-Methods; Add 'x-api-key' to Access-Control-Allow-Headers.",
+  "modelInvoked": false,
+  "outcome": "MATCHED",
+  "rule": "R3",
+  "verificationPlan": {
+    "assertionDescription": "OPTIONS preflight allows method DELETE and headers [x-api-key]",
+    "evaluate": [Function],
+    "request": {
+      "headers": {
+        "access-control-request-headers": "x-api-key",
+        "access-control-request-method": "DELETE",
+      },
+      "method": "OPTIONS",
+      "url": "https://api.example.com/v1/profile",
+    },
+    "rule": "R3",
+  },
+}
+`;
+
+exports[`Gate Engine — R1 through R6 > R4: matches 200 text/html SPA shell returned for static asset or /api/ path 1`] = `
+{
+  "candidate": {
+    "summary": "Fix the asset route, rewrite exclusion, or base path so '/assets/main.js' returns the actual file with its real MIME type instead of index.html.",
+  },
+  "citations": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types",
+  ],
+  "evidence": [
+    "pathname=/assets/main.js (static asset)",
+    "status=200",
+    "mime=text/html; charset=utf-8",
+    "bodySnippet matched SPA HTML shell marker",
+  ],
+  "fix": "Fix the asset route, rewrite exclusion, or base path so '/assets/main.js' returns the actual file with its real MIME type instead of index.html.",
+  "modelInvoked": false,
+  "outcome": "MATCHED",
+  "rule": "R4",
+  "verificationPlan": {
+    "assertionDescription": "static asset returns 2xx with non-HTML Content-Type",
+    "evaluate": [Function],
+    "request": {
+      "headers": {},
+      "method": "GET",
+      "url": "https://app.example.com/assets/main.js",
+    },
+    "rule": "R4",
+  },
+}
+`;
+
+exports[`Gate Engine — R1 through R6 > R5: matches 500 with source-mapped stack naming env key; refuses unmapped or unnamed 1`] = `
+{
+  "candidate": {
+    "summary": "Set the missing environment variable 'DATABASE_URL' in the deployment environment and redeploy.",
+  },
+  "citations": [
+    "https://12factor.net/config",
+  ],
+  "evidence": [
+    "status=500",
+    "missingKey=DATABASE_URL",
+    "stackSourceMapped=true",
+  ],
+  "fix": "Set the missing environment variable 'DATABASE_URL' in the deployment environment and redeploy.",
+  "modelInvoked": false,
+  "outcome": "MATCHED",
+  "rule": "R5",
+  "verificationPlan": {
+    "assertionDescription": "Replayed request returns 2xx after setting DATABASE_URL",
+    "evaluate": [Function],
+    "request": {
+      "headers": {},
+      "method": "GET",
+      "url": "https://api.example.com/v1/profile",
+    },
+    "rule": "R5",
+  },
+}
+`;
+
+exports[`Gate Engine — R1 through R6 > R6: matches exact http/https CSP source; refuses unsafe-inline 1`] = `
+{
+  "candidate": {
+    "cspDirective": {
+      "addedSource": "https://cdn.example.com",
+      "directive": "script-src",
+    },
+    "summary": "Add exact source 'https://cdn.example.com' to the 'script-src' Content-Security-Policy directive.",
+  },
+  "citations": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP",
+  ],
+  "evidence": [
+    "directive=script-src",
+    "blockedOrigin=https://cdn.example.com",
+  ],
+  "fix": "Add exact source 'https://cdn.example.com' to the 'script-src' Content-Security-Policy directive.",
+  "modelInvoked": false,
+  "outcome": "MATCHED",
+  "rule": "R6",
+  "verificationPlan": {
+    "assertionDescription": "No CSP violation for 'script-src' blocking 'https://cdn.example.com/sdk.js'",
+    "evaluate": [Function],
+    "request": {
+      "headers": {},
+      "method": "GET",
+      "url": "https://api.example.com/v1/profile",
+    },
+    "rule": "R6",
+  },
+}
+`;

@@ -49,4 +49,13 @@ A rule-gated triage tool that settles mechanically verifiable website faults, pr
 
 ## Status
 
-Draft design complete — ready to scaffold **M0**.
+**M0 complete** (`@right-fix-triage/core`: Zod schemas + JSON Schema export, CORS/CSP structural safety guards, `R1`–`R6` pure rule engine + quiet-window guard, stratified metrics helpers, 28 passing Vitest unit & snapshot tests). Next: **M1** — Playwright (CDP) facts collector.
+
+## Quick Start (M0)
+
+```bash
+npm install
+npm run typecheck
+npm run build
+npm test
+```
